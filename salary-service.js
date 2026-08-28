@@ -159,6 +159,11 @@ export function calculateHolidayPay(dayFraction = 1, multiplier, rawSettings = {
     return calculateDailyRate(settings) * fraction * safeMultiplier;
 }
 
+export function calculateScheduledHalfDayPay(rawSettings = {}) {
+    const settings = normalizePayrollSettings(rawSettings);
+    return settings.legacyDailyRate * settings.halfDayMultiplier;
+}
+
 const fullWorkStatuses = new Set(["เต็มวัน", "ทำงาน", "ทำงานปกติ"]);
 const scheduledHalfStatuses = new Set(["ครึ่งวัน", "ครึ่งวันตามตาราง"]);
 const explicitHolidayWorkStatuses = new Set(["ทำงานวันหยุด", "ทำงานวันนักขัตฤกษ์"]);
@@ -228,14 +233,17 @@ export function calculateSalarySummary({ workLogs = [], deductions = [], setting
     const baseSalary = settings.employmentType === "monthly"
         ? settings.monthlySalary
         : attendance.workedDays * settings.legacyDailyRate;
+    const scheduledHalfPay = settings.employmentType === "monthly"
+        ? attendance.scheduledHalfDays * calculateScheduledHalfDayPay(settings)
+        : 0;
     const repairPay = attendance.repairRounds * settings.repairRoundRate;
     const totalOT = Object.values(otByMultiplier).reduce((sum, value) => sum + value, 0);
     const totalDeductions = deductions.reduce((sum, item) => sum + Math.max(0, numberOr(item.amount, 0)), 0);
-    const grossIncome = baseSalary + settings.attendanceBonus + repairPay + totalOT + holidayPay + settings.specialIncome;
+    const grossIncome = baseSalary + settings.attendanceBonus + scheduledHalfPay + repairPay + totalOT + holidayPay + settings.specialIncome;
 
     return {
         settings, attendance, baseSalary, attendanceBonus: settings.attendanceBonus,
-        repairPay, otByMultiplier, totalOT, holidayPay, specialIncome: settings.specialIncome,
+        scheduledHalfPay, repairPay, otByMultiplier, totalOT, holidayPay, specialIncome: settings.specialIncome,
         totalDeductions, grossIncome, netIncome: grossIncome - totalDeductions
     };
 }

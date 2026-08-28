@@ -43,7 +43,7 @@
             <label class="text-xs text-slate-400 lg:col-span-2">สถานะ
                 <select id="work_status" class="w-full mt-1 p-3 rounded-xl bg-slate-900/50 border border-slate-700 text-white">
                     <option value="ทำงานปกติ">ทำงานปกติ</option>
-                    <option value="ครึ่งวันตามตาราง">ครึ่งวันตามตาราง (เช่น เสาร์ 07:00–11:00)</option>
+                    <option value="ครึ่งวันตามตาราง">ทำงานครึ่งวันตามตาราง (เช่น เสาร์ 07:00–11:00)</option>
                     <option value="ลาครึ่งวัน">ลาครึ่งวัน</option><option value="ขาดครึ่งวัน">ขาดครึ่งวัน</option>
                     <option value="ลา">ลา</option><option value="ขาดงาน">ขาดงาน</option>
                     <option value="วันหยุด">วันหยุด</option><option value="ทำงานวันหยุด">ทำงานวันหยุด</option>
@@ -56,7 +56,7 @@
             <label class="text-xs text-slate-400">สัดส่วนวันหยุด<select id="holiday_fraction" class="w-full mt-1 p-3 rounded-xl bg-slate-900/50 border border-slate-700 text-white"><option value="1">เต็มวัน</option><option value="0.5">ครึ่งวัน</option></select></label>
         </div>
         <button onclick="addData()" class="btn-hover mt-4 w-full bg-cyan-500 hover:bg-cyan-400 text-slate-900 font-bold py-3.5 rounded-xl">บันทึกข้อมูล</button>
-        <p class="text-xs text-slate-500 mt-3">ครึ่งวันตามตารางใช้เป็นสถิติเท่านั้น และระบบจะไม่สร้างรายการหักอัตโนมัติ</p>
+        <p class="text-xs text-slate-500 mt-3">ทำงานครึ่งวันตามตารางได้รับค่าครึ่งวันจากฐาน 471 บาท และระบบจะไม่สร้างรายการหักอัตโนมัติ</p>
     </section>
 
     <div class="grid lg:grid-cols-3 gap-6">
@@ -83,6 +83,7 @@
             <div class="space-y-2 text-sm">
                 <div class="flex justify-between border-b border-slate-800 pb-2"><span id="baseSalaryLabel" class="text-slate-400">เงินเดือนประจำ</span><b>฿<span id="baseSalary">0</span></b></div>
                 <div class="flex justify-between border-b border-slate-800 pb-2"><span class="text-slate-400">เบี้ยขยัน</span><b>฿<span id="attendanceBonus">0</span></b></div>
+                <div class="flex justify-between border-b border-slate-800 pb-2"><span class="text-slate-400">ค่าครึ่งวันตามตาราง</span><b>฿<span id="scheduledHalfPay">0</span></b></div>
                 <div class="flex justify-between border-b border-slate-800 pb-2"><span id="repairRateLabel" class="text-slate-400">ค่ารอบซ่อม</span><b>฿<span id="repairPay">0</span></b></div>
                 <div class="flex justify-between border-b border-slate-800 pb-2"><span class="text-slate-400">OT รวม</span><b>฿<span id="totalOT">0</span></b></div>
                 <div id="otBreakdown" class="pl-3 text-xs text-slate-500 space-y-1"></div>
@@ -151,7 +152,8 @@
 
     function statusBadge(status) {
         const colors = status.includes("ขาด") ? "text-red-400 bg-red-500/10" : status.includes("ลา") ? "text-yellow-400 bg-yellow-500/10" : status.includes("หยุด") || status.includes("นักขัต") ? "text-purple-400 bg-purple-500/10" : "text-emerald-400 bg-emerald-500/10";
-        return `<span class="px-3 py-1 rounded-full text-[10px] font-bold ${colors}">${escapeHtml(status)}</span>`;
+        const label = status === "ครึ่งวันตามตาราง" ? "ทำงานครึ่งวันตามตาราง" : status;
+        return `<span class="px-3 py-1 rounded-full text-[10px] font-bold ${colors}">${escapeHtml(label)}</span>`;
     }
 
     async function refreshRows() {
@@ -179,7 +181,7 @@
         const ids = {
             workedDays: summary.attendance.workedDays, leaveDays: summary.attendance.leaveDays, absentDays: summary.attendance.absentDays,
             holidayWorkedDays: summary.attendance.holidayWorkedDays, repairs: summary.attendance.repairRounds, totalOtHours: summary.attendance.otHours,
-            baseSalary: summary.baseSalary, attendanceBonus: summary.attendanceBonus, repairPay: summary.repairPay,
+            baseSalary: summary.baseSalary, attendanceBonus: summary.attendanceBonus, scheduledHalfPay: summary.scheduledHalfPay, repairPay: summary.repairPay,
             totalOT: summary.totalOT, holidayPay: summary.holidayPay, specialIncome: summary.specialIncome,
             totalDeductions: summary.totalDeductions, netIncome: summary.netIncome
         };

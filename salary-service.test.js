@@ -81,15 +81,16 @@ test("salary period is 26 of prior month through 25 of selected month", () => {
     assert.equal(getSalaryPeriod(new Date(2026, 7, 26)).key, "2026-09");
 });
 
-test("scheduled Saturday half day never creates an automatic deduction", () => {
+test("scheduled Saturday half day adds 471 divided by 2 without a deduction", () => {
     const summary = calculateSalarySummary({
         settings: DEFAULT_PAYROLL_SETTINGS,
         workLogs: [{ work_status: "ครึ่งวันตามตาราง" }],
         deductions: []
     });
     assert.equal(summary.baseSalary, 13000);
+    assert.equal(summary.scheduledHalfPay, 235.5);
     assert.equal(summary.totalDeductions, 0);
-    assert.equal(summary.netIncome, 13900);
+    assert.equal(summary.netIncome, 14135.5);
 });
 
 test("new public-holiday status is not paid, while the legacy status keeps its fallback", () => {
