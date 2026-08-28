@@ -56,7 +56,7 @@
             <label class="text-xs text-slate-400">สัดส่วนวันหยุด<select id="holiday_fraction" class="w-full mt-1 p-3 rounded-xl bg-slate-900/50 border border-slate-700 text-white"><option value="1">เต็มวัน</option><option value="0.5">ครึ่งวัน</option></select></label>
         </div>
         <button onclick="addData()" class="btn-hover mt-4 w-full bg-cyan-500 hover:bg-cyan-400 text-slate-900 font-bold py-3.5 rounded-xl">บันทึกข้อมูล</button>
-        <p class="text-xs text-slate-500 mt-3">ทำงานครึ่งวันตามตารางได้รับค่าครึ่งวันจากฐาน 471 บาท และระบบจะไม่สร้างรายการหักอัตโนมัติ</p>
+        <p class="text-xs text-slate-500 mt-3">ทำงานครึ่งวันตามตารางได้รับ 0.5 แรง และนักขัตฤกษ์ได้รับ 1 แรง จากฐาน 471 บาท โดยระบบจะไม่สร้างรายการหักอัตโนมัติ</p>
     </section>
 
     <div class="grid lg:grid-cols-3 gap-6">
@@ -87,7 +87,7 @@
                 <div class="flex justify-between border-b border-slate-800 pb-2"><span id="repairRateLabel" class="text-slate-400">ค่ารอบซ่อม</span><b>฿<span id="repairPay">0</span></b></div>
                 <div class="flex justify-between border-b border-slate-800 pb-2"><span class="text-slate-400">OT รวม</span><b>฿<span id="totalOT">0</span></b></div>
                 <div id="otBreakdown" class="pl-3 text-xs text-slate-500 space-y-1"></div>
-                <div class="flex justify-between border-b border-slate-800 pb-2"><span class="text-slate-400">ค่าทำงานวันหยุด</span><b>฿<span id="holidayPay">0</span></b></div>
+                <div class="flex justify-between border-b border-slate-800 pb-2"><span class="text-slate-400">ค่าวันหยุด/นักขัตฤกษ์</span><b>฿<span id="holidayPay">0</span></b></div>
                 <div class="flex justify-between border-b border-slate-800 pb-2"><span class="text-slate-400">เงินพิเศษ</span><b>฿<span id="specialIncome">0</span></b></div>
                 <div class="flex justify-between border-b border-slate-800 pb-2 text-red-400"><span>รายการหัก</span><b>-฿<span id="totalDeductions">0</span></b></div>
             </div>
@@ -152,7 +152,7 @@
 
     function statusBadge(status) {
         const colors = status.includes("ขาด") ? "text-red-400 bg-red-500/10" : status.includes("ลา") ? "text-yellow-400 bg-yellow-500/10" : status.includes("หยุด") || status.includes("นักขัต") ? "text-purple-400 bg-purple-500/10" : "text-emerald-400 bg-emerald-500/10";
-        const label = status === "ครึ่งวันตามตาราง" ? "ทำงานครึ่งวันตามตาราง" : status;
+        const label = ["ครึ่งวัน", "ครึ่งวันตามตาราง"].includes(status) ? "ทำงานครึ่งวันตามตาราง" : status;
         return `<span class="px-3 py-1 rounded-full text-[10px] font-bold ${colors}">${escapeHtml(label)}</span>`;
     }
 

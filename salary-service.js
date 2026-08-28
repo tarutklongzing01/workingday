@@ -156,7 +156,9 @@ export function calculateHolidayPay(dayFraction = 1, multiplier, rawSettings = {
     const settings = normalizePayrollSettings(rawSettings);
     const fraction = Math.max(0, numberOr(dayFraction, 1));
     const safeMultiplier = Math.max(0, numberOr(multiplier, settings.holidayMultiplier));
-    return calculateDailyRate(settings) * fraction * safeMultiplier;
+    // One "แรง" uses the configured wage base (471 baht by default),
+    // independently from the monthly-salary rate used to calculate OT.
+    return settings.legacyDailyRate * fraction * safeMultiplier;
 }
 
 export function calculateScheduledHalfDayPay(rawSettings = {}) {
@@ -166,7 +168,7 @@ export function calculateScheduledHalfDayPay(rawSettings = {}) {
 
 const fullWorkStatuses = new Set(["เต็มวัน", "ทำงาน", "ทำงานปกติ"]);
 const scheduledHalfStatuses = new Set(["ครึ่งวัน", "ครึ่งวันตามตาราง"]);
-const explicitHolidayWorkStatuses = new Set(["ทำงานวันหยุด", "ทำงานวันนักขัตฤกษ์"]);
+const paidHolidayStatuses = new Set(["นักขัตฤกษ์", "ทำงานวันหยุด", "ทำงานวันนักขัตฤกษ์"]);
 
 function statusOf(log) {
     if (log?.work_status) return String(log.work_status);
@@ -177,10 +179,7 @@ function statusOf(log) {
 }
 
 function isHolidayWorkLog(log) {
-    const status = statusOf(log);
-    // In schema v1, “นักขัตฤกษ์” meant that the employee worked and was paid 2x.
-    // In schema v2 it is a non-working calendar status, so only legacy rows get that fallback.
-    return explicitHolidayWorkStatuses.has(status) || (status === "นักขัตฤกษ์" && !log?.entry_type);
+    return paidHolidayStatuses.has(statusOf(log));
 }
 
 export function calculateAttendanceStats(workLogs = [], rawSettings = {}) {

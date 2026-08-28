@@ -29,6 +29,7 @@ test("Case 2: all income components minus deduction is 15,500", () => {
         repairRoundRate: 50,
         monthlyDivisor: 65,
         standardHoursPerDay: 1,
+        legacyDailyRate: 200,
         holidayMultiplier: 1,
         specialIncome: 1000
     };
@@ -93,7 +94,7 @@ test("scheduled Saturday half day adds 471 divided by 2 without a deduction", ()
     assert.equal(summary.netIncome, 14135.5);
 });
 
-test("new public-holiday status is not paid, while the legacy status keeps its fallback", () => {
+test("public holiday pays one 471-baht wage for both current and legacy rows", () => {
     const current = calculateSalarySummary({
         settings: DEFAULT_PAYROLL_SETTINGS,
         workLogs: [{ entry_type: "work_log", work_status: "นักขัตฤกษ์" }]
@@ -102,8 +103,23 @@ test("new public-holiday status is not paid, while the legacy status keeps its f
         settings: DEFAULT_PAYROLL_SETTINGS,
         workLogs: [{ work_status: "นักขัตฤกษ์" }]
     });
-    assert.equal(current.holidayPay, 0);
-    assert.equal(legacy.holidayPay, 13000 / 30);
+    assert.equal(current.holidayPay, 471);
+    assert.equal(legacy.holidayPay, 471);
+});
+
+test("26 July through 25 August uses four scheduled half days and three public holidays", () => {
+    const summary = calculateSalarySummary({
+        settings: DEFAULT_PAYROLL_SETTINGS,
+        workLogs: [
+            ...Array.from({ length: 4 }, () => ({ work_status: "ครึ่งวัน" })),
+            ...Array.from({ length: 3 }, () => ({ entry_type: "work_log", work_status: "นักขัตฤกษ์" })),
+            { work_status: "เต็มวัน", repair_count: 17 }
+        ]
+    });
+    assert.equal(summary.scheduledHalfPay, 942);
+    assert.equal(summary.holidayPay, 1413);
+    assert.equal(summary.repairPay, 850);
+    assert.equal(summary.netIncome, 17105);
 });
 
 test("legacy fullDay, halfDay, holiday, repairRounds and otHours fields remain readable", () => {
