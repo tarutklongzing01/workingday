@@ -3,433 +3,251 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
-    <title>Work Dashboard - Modern Edition</title>
+    <title>WorkingDay - Monthly Payroll</title>
     <script src="https://cdn.tailwindcss.com"></script>
     <link href="https://fonts.googleapis.com/css2?family=Kanit:wght@300;400;500;600&display=swap" rel="stylesheet">
     <style>
-        body {
-            font-family: 'Kanit', sans-serif;
-            background: radial-gradient(circle at top left, #1e293b, #0f172a);
-            color: #f1f5f9;
-            min-height: 100vh;
-        }
-        .glass-card {
-            background: rgba(30, 41, 59, 0.7);
-            backdrop-filter: blur(12px);
-            border: 1px solid rgba(255, 255, 255, 0.1);
-            box-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.37);
-        }
-        input, select {
-            transition: all 0.2s ease;
-        }
-        input:focus, select:focus {
-            border-color: #22d3ee !important;
-            box-shadow: 0 0 0 2px rgba(34, 211, 238, 0.2);
-            outline: none;
-        }
-        .btn-hover { transition: transform 0.2s, filter 0.2s; }
-        .btn-hover:hover { transform: translateY(-1px); filter: brightness(1.1); }
-
-        /* Animation สำหรับ Toast */
-        @keyframes slideIn {
-            from { transform: translateX(100%); opacity: 0; }
-            to { transform: translateX(0); opacity: 1; }
-        }
-        .toast-animate { animation: slideIn 0.3s ease-out; }
+        body{font-family:'Kanit',sans-serif;background:radial-gradient(circle at top left,#1e293b,#0f172a);color:#f1f5f9;min-height:100vh}
+        .glass-card{background:rgba(30,41,59,.7);backdrop-filter:blur(12px);border:1px solid rgba(255,255,255,.1);box-shadow:0 8px 32px rgba(0,0,0,.37)}
+        input,select{transition:all .2s ease} input:focus,select:focus{border-color:#22d3ee!important;box-shadow:0 0 0 2px rgba(34,211,238,.2);outline:none}
+        .btn-hover{transition:transform .2s,filter .2s}.btn-hover:hover{transform:translateY(-1px);filter:brightness(1.1)}
+        @keyframes slideIn{from{transform:translateX(100%);opacity:0}to{transform:translateX(0);opacity:1}}.toast-animate{animation:slideIn .3s ease-out}
     </style>
 </head>
-
 <body class="p-4 md:p-8">
-    <div id="toastContainer" class="fixed top-5 right-5 z-50 flex flex-col gap-2"></div>
-
-    <div class="max-w-6xl mx-auto space-y-6">
-
-        <div class="flex flex-col md:flex-row justify-between items-start md:items-center gap-4 mb-8">
-            <div>
-                <h1 class="text-4xl font-black bg-gradient-to-r from-cyan-400 via-blue-500 to-purple-600 bg-clip-text text-transparent">
-                    WORK DASHBOARD
-                </h1>
-                <div id="userDisplay" class="mt-1 flex items-center gap-2 text-slate-400 text-sm">
-                    <span class="inline-block w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span>
-                    กำลังโหลดข้อมูลพนักงาน...
-                </div>
-            </div>
-            <div class="flex flex-wrap gap-2">
-                <a href="analytics.html" class="btn-hover bg-slate-800 text-slate-200 px-4 py-2.5 rounded-xl border border-slate-700 flex items-center gap-2 text-sm font-medium">
-                    <span>📈</span> กราฟสถิติ
-                </a>
-                <a href="repairs.html" class="btn-hover bg-slate-800 text-slate-200 px-4 py-2.5 rounded-xl border border-slate-700 flex items-center gap-2 text-sm font-medium">
-                    <span>📊</span> สรุปรอบซ่อม
-                </a>
-                <a href="box_check.html" class="btn-hover bg-slate-800 text-slate-200 px-4 py-2.5 rounded-xl border border-slate-700 flex items-center gap-2 text-sm font-medium">
-                    <span>📦</span> เช็คไฟล์กล่อง
-                </a>
-
-                <button onclick="logout()" class="btn-hover bg-red-500/10 text-red-400 px-4 py-2.5 rounded-xl border border-red-500/30 text-sm font-medium">
-                    Logout
-                </button>
-            </div>
+<div id="toastContainer" class="fixed top-5 right-5 z-50 flex flex-col gap-2"></div>
+<div class="max-w-7xl mx-auto space-y-6">
+    <header class="flex flex-col md:flex-row justify-between items-start md:items-center gap-4 mb-8">
+        <div>
+            <h1 class="text-4xl font-black bg-gradient-to-r from-cyan-400 via-blue-500 to-purple-600 bg-clip-text text-transparent">WORK DASHBOARD</h1>
+            <div id="userDisplay" class="mt-1 text-slate-400 text-sm">กำลังโหลดข้อมูลพนักงาน...</div>
         </div>
+        <nav class="flex flex-wrap gap-2">
+            <a href="analytics.html" class="btn-hover bg-slate-800 px-4 py-2.5 rounded-xl border border-slate-700 text-sm">📈 กราฟสถิติ</a>
+            <a href="repairs.html" class="btn-hover bg-slate-800 px-4 py-2.5 rounded-xl border border-slate-700 text-sm">📊 สรุปรอบซ่อม</a>
+            <a href="box_check.html" class="btn-hover bg-slate-800 px-4 py-2.5 rounded-xl border border-slate-700 text-sm">📦 เช็คไฟล์กล่อง</a>
+            <a href="admin.html" class="btn-hover bg-slate-800 px-4 py-2.5 rounded-xl border border-slate-700 text-sm">⚙️ Settings</a>
+            <button onclick="logout()" class="btn-hover bg-red-500/10 text-red-400 px-4 py-2.5 rounded-xl border border-red-500/30 text-sm">Logout</button>
+        </nav>
+    </header>
 
-        <div class="glass-card rounded-3xl p-6">
-            <h2 class="text-sm uppercase tracking-widest text-cyan-400 font-bold mb-5 flex items-center gap-2">
-                <span class="p-1 bg-cyan-400/10 rounded">📝</span> บันทึกข้อมูลใหม่
-            </h2>
-            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-4">
-                <div class="space-y-1">
-                    <label class="text-xs text-slate-400 ml-1">วันที่ทำงาน</label>
-                    <input type="date" id="work_date" class="w-full p-3 rounded-xl bg-slate-900/50 border border-slate-700 text-white">
-                </div>
-                <div class="space-y-1">
-                    <label class="text-xs text-slate-400 ml-1">สถานะ</label>
-                    <select id="work_status" class="w-full p-3 rounded-xl bg-slate-900/50 border border-slate-700 text-white appearance-none">
-                        <option value="เต็มวัน" id="statusFullOption">เต็มวัน (471 บ.)</option>
-                        <option value="ครึ่งวัน" id="statusHalfOption">ครึ่งวัน (235.5 บ.)</option>
-                        <option value="หยุด">วันหยุด (ไม่ได้เงิน)</option>
-                        <option value="นักขัตฤกษ์" id="statusPublicOption">นักขัตฤกษ์ (942 บ.)</option>
-                    </select>
-                </div>
-                <div class="space-y-1">
-                    <label class="text-xs text-slate-400 ml-1">รอบการซ่อม</label>
-                    <input type="number" id="repair_count" placeholder="0" class="w-full p-3 rounded-xl bg-slate-900/50 border border-slate-700 text-white">
-                </div>
-                <div class="space-y-1">
-                    <label class="text-xs text-slate-400 ml-1">ชั่วโมง OT</label>
-                    <input type="number" step="0.5" id="ot_hours" placeholder="0.0" class="w-full p-3 rounded-xl bg-slate-900/50 border border-slate-700 text-white">
-                </div>
-                <div class="flex items-end">
-                    <button onclick="addData()" class="btn-hover w-full bg-cyan-500 hover:bg-cyan-400 text-slate-900 font-bold py-3.5 rounded-xl shadow-lg shadow-cyan-500/20">
-                        บันทึกข้อมูล
-                    </button>
-                </div>
-            </div>
+    <section class="glass-card rounded-3xl p-6">
+        <div class="flex flex-col md:flex-row justify-between md:items-center gap-3 mb-5">
+            <h2 class="text-sm uppercase tracking-widest text-cyan-400 font-bold">📝 บันทึกข้อมูลใหม่</h2>
+            <label class="text-xs text-slate-400">รอบเงินเดือน
+                <select id="periodPicker" class="ml-2 p-2 rounded-xl bg-slate-900/60 border border-slate-700 text-white"></select>
+            </label>
         </div>
-
-        <div class="grid lg:grid-cols-3 gap-6">
-            <div class="lg:col-span-2 glass-card rounded-3xl overflow-hidden shadow-2xl">
-                <div class="p-5 border-b border-slate-700 flex flex-col sm:flex-row justify-between sm:items-center gap-2 bg-slate-800/30">
-                    <h3 class="font-bold text-slate-200">ประวัติการทำงาน
-                         <span id="currentCycleText" class="block sm:inline text-orange-400 text-sm font-bold sm:ml-2 bg-orange-400/10 px-2 py-0.5 rounded-lg border border-orange-400/20"></span>
-                    </h3>
-                </div>
-                <div class="overflow-x-auto">
-                    <table class="w-full text-left border-collapse">
-                        <thead class="bg-slate-900/50 text-slate-400 text-[11px] uppercase tracking-wider text-center">
-                            <tr>
-                                <th class="p-4 font-semibold text-left">วันที่ทำงาน</th>
-                                <th class="p-4 font-semibold">สถานะ</th>
-                                <th class="p-4 font-semibold">รอบซ่อม</th>
-                                <th class="p-4 font-semibold">OT ปกติ</th>
-                                <th class="p-4 font-semibold text-orange-400">OT 2แรง</th>
-                                <th class="p-4 font-semibold">จัดการ</th>
-                            </tr>
-                        </thead>
-                        <tbody id="tableBody" class="divide-y divide-slate-800/50 text-center">
-                        </tbody>
-                    </table>
-                </div>
-            </div>
-
-            <div class="space-y-6">
-                <div class="glass-card rounded-3xl p-6 relative overflow-hidden">
-                    <h2 class="text-xl font-bold text-emerald-400 mb-6 flex items-center gap-2">
-                        <span>💰</span> สรุปรายได้รอบนี้
-                    </h2>
-
-                    <div class="space-y-4">
-                        <div class="grid grid-cols-2 gap-4">
-                            <div class="bg-slate-900/40 p-3 rounded-2xl border border-slate-800">
-                                <p class="text-[10px] uppercase text-slate-500 mb-1">วันทำงานปกติ</p>
-                                <p class="text-lg font-bold text-white"><span id="normalDays">0</span> <span class="text-xs font-normal text-slate-400">วัน</span></p>
-                            </div>
-                            <div class="bg-slate-900/40 p-3 rounded-2xl border border-slate-800">
-                                <p class="text-[10px] uppercase text-slate-500 mb-1">วันทำงานนักขัตฯ</p>
-                                <p class="text-lg font-bold text-purple-400"><span id="publicDays">0</span> <span class="text-xs font-normal text-slate-400">วัน</span></p>
-                            </div>
-                            <div class="bg-slate-900/40 p-3 rounded-2xl border border-slate-800">
-                                <p class="text-[10px] uppercase text-slate-500 mb-1">รอบซ่อมรวม</p>
-                                <p class="text-lg font-bold text-cyan-400"><span id="repairs">0</span> <span class="text-xs font-normal text-slate-400">รอบ</span></p>
-                            </div>
-                            <div class="bg-slate-900/40 p-3 rounded-2xl border border-slate-800">
-                                <p class="text-[10px] uppercase text-slate-500 mb-1">ทำครึ่งวัน</p>
-                                <p class="text-lg font-bold text-yellow-400"><span id="halfDays">0</span> <span class="text-xs font-normal text-slate-400">วัน</span></p>
-                            </div>
-                        </div>
-
-                        <div class="space-y-3 text-sm px-1">
-                            <div class="flex justify-between items-center border-b border-slate-800 pb-2">
-                                <span class="text-slate-400">ค่าแรงวันปกติ</span>
-                                <span class="font-medium text-white">฿<span id="cashFull">0</span></span>
-                            </div>
-                            <div class="flex justify-between items-center border-b border-slate-800 pb-2">
-                                <span class="text-slate-400">ค่าแรงนักขัตฯ</span>
-                                <span class="font-medium text-purple-400">฿<span id="cashPublic">0</span></span>
-                            </div>
-                            <div class="flex justify-between items-center border-b border-slate-800 pb-2">
-                                <span class="text-slate-400">ค่าแรงครึ่งวัน</span>
-                                <span class="font-medium text-white">฿<span id="cashHalf">0</span></span>
-                            </div>
-                            <div class="flex justify-between items-center border-b border-slate-800 pb-2">
-                                <span class="text-slate-400" id="repairRateLabel">ค่ารอบซ่อม (฿50)</span>
-                                <span class="font-medium text-white">฿<span id="cashRepair">0</span></span>
-                            </div>
-                            <div class="flex justify-between items-center border-b border-slate-800 pb-2">
-                                <span class="text-slate-400">ค่าล่วงเวลา (OT)</span>
-                                <span class="font-medium text-white">฿<span id="cashOT">0</span></span>
-                            </div>
-                            <div class="flex justify-between items-center rounded-2xl bg-slate-900/50 border border-slate-800 px-3 py-2">
-                                <span class="text-slate-300 font-semibold">รวมรายได้จากงาน</span>
-                                <span class="font-bold text-cyan-300">฿<span id="workIncomeTotal">0</span></span>
-                            </div>
-                            <div class="flex justify-between items-center border-b border-slate-800 pb-2 text-orange-400 italic">
-                                <span>เบี้ยขยันคงที่</span>
-                                <span id="bonusRateValue">+฿900</span>
-                            </div>
-                            <div id="extraIncomeRow" class="flex justify-between items-center border-b border-slate-800 pb-2 text-slate-500 italic">
-                                <span>เงินพิเศษรอบนี้</span>
-                                <span id="extraIncomeValue">+฿0</span>
-                            </div>
-                        </div>
-
-                        <div class="pt-4 border-t border-slate-700/50 mt-4 text-center">
-                            <p class="text-xs text-slate-500 mb-1">ยอดเงินสุทธิที่ได้รับ</p>
-                            <div class="text-4xl font-black text-emerald-400 drop-shadow-[0_0_15px_rgba(52,211,153,0.3)]">
-                                <span class="text-2xl mr-1">฿</span><span id="totalCash">0</span>
-                            </div>
-                            <p id="totalFormulaText" class="text-[11px] text-slate-500 mt-2">รวมรายได้จากงาน + เบี้ยขยัน + เงินพิเศษ</p>
-                        </div>
-                    </div>
-                </div>
-            </div>
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-7 gap-4">
+            <label class="text-xs text-slate-400">วันที่ทำงาน<input type="date" id="work_date" class="w-full mt-1 p-3 rounded-xl bg-slate-900/50 border border-slate-700 text-white"></label>
+            <label class="text-xs text-slate-400 lg:col-span-2">สถานะ
+                <select id="work_status" class="w-full mt-1 p-3 rounded-xl bg-slate-900/50 border border-slate-700 text-white">
+                    <option value="ทำงานปกติ">ทำงานปกติ</option>
+                    <option value="ครึ่งวันตามตาราง">ครึ่งวันตามตาราง (เช่น เสาร์ 07:00–11:00)</option>
+                    <option value="ลาครึ่งวัน">ลาครึ่งวัน</option><option value="ขาดครึ่งวัน">ขาดครึ่งวัน</option>
+                    <option value="ลา">ลา</option><option value="ขาดงาน">ขาดงาน</option>
+                    <option value="วันหยุด">วันหยุด</option><option value="ทำงานวันหยุด">ทำงานวันหยุด</option>
+                    <option value="นักขัตฤกษ์">นักขัตฤกษ์</option><option value="ทำงานวันนักขัตฤกษ์">ทำงานวันนักขัตฤกษ์</option>
+                </select>
+            </label>
+            <label class="text-xs text-slate-400">รอบซ่อม<input type="number" min="0" id="repair_count" placeholder="0" class="w-full mt-1 p-3 rounded-xl bg-slate-900/50 border border-slate-700 text-white"></label>
+            <label class="text-xs text-slate-400">ชั่วโมง OT<input type="number" min="0" step="0.5" id="ot_hours" placeholder="0" class="w-full mt-1 p-3 rounded-xl bg-slate-900/50 border border-slate-700 text-white"></label>
+            <label class="text-xs text-slate-400">ตัวคูณ OT<select id="ot_multiplier" class="w-full mt-1 p-3 rounded-xl bg-slate-900/50 border border-slate-700 text-white"><option value="1">1.0x</option><option value="1.5" selected>1.5x</option><option value="2">2.0x</option><option value="3">3.0x</option></select></label>
+            <label class="text-xs text-slate-400">สัดส่วนวันหยุด<select id="holiday_fraction" class="w-full mt-1 p-3 rounded-xl bg-slate-900/50 border border-slate-700 text-white"><option value="1">เต็มวัน</option><option value="0.5">ครึ่งวัน</option></select></label>
         </div>
+        <button onclick="addData()" class="btn-hover mt-4 w-full bg-cyan-500 hover:bg-cyan-400 text-slate-900 font-bold py-3.5 rounded-xl">บันทึกข้อมูล</button>
+        <p class="text-xs text-slate-500 mt-3">ครึ่งวันตามตารางใช้เป็นสถิติเท่านั้น และระบบจะไม่สร้างรายการหักอัตโนมัติ</p>
+    </section>
+
+    <div class="grid lg:grid-cols-3 gap-6">
+        <section class="lg:col-span-2 glass-card rounded-3xl overflow-hidden">
+            <div class="p-5 border-b border-slate-700 bg-slate-800/30"><h3 class="font-bold">ประวัติการทำงาน <span id="currentCycleText" class="text-orange-400 text-sm ml-2"></span></h3></div>
+            <div class="overflow-x-auto">
+                <table class="w-full text-left">
+                    <thead class="bg-slate-900/50 text-slate-400 text-[11px] text-center"><tr><th class="p-4 text-left">วันที่</th><th>สถานะ</th><th>รอบซ่อม</th><th>OT</th><th>ตัวคูณ</th><th>จัดการ</th></tr></thead>
+                    <tbody id="tableBody" class="divide-y divide-slate-800/50 text-center"></tbody>
+                </table>
+            </div>
+        </section>
+
+        <aside class="glass-card rounded-3xl p-6">
+            <h2 class="text-xl font-bold text-emerald-400 mb-5">💰 สรุปรายได้รอบนี้</h2>
+            <div class="grid grid-cols-2 gap-3 mb-5 text-center">
+                <div class="bg-slate-900/40 p-3 rounded-2xl"><p class="text-[10px] text-slate-500">วันทำงาน</p><b id="workedDays">0</b> วัน</div>
+                <div class="bg-slate-900/40 p-3 rounded-2xl"><p class="text-[10px] text-slate-500">วันลา</p><b id="leaveDays">0</b> วัน</div>
+                <div class="bg-slate-900/40 p-3 rounded-2xl"><p class="text-[10px] text-slate-500">วันขาด</p><b id="absentDays">0</b> วัน</div>
+                <div class="bg-slate-900/40 p-3 rounded-2xl"><p class="text-[10px] text-slate-500">ทำงานวันหยุด</p><b id="holidayWorkedDays">0</b> วัน</div>
+                <div class="bg-slate-900/40 p-3 rounded-2xl"><p class="text-[10px] text-slate-500">รอบซ่อม</p><b id="repairs">0</b> รอบ</div>
+                <div class="bg-slate-900/40 p-3 rounded-2xl"><p class="text-[10px] text-slate-500">ชั่วโมง OT</p><b id="totalOtHours">0</b> ชม.</div>
+            </div>
+            <div class="space-y-2 text-sm">
+                <div class="flex justify-between border-b border-slate-800 pb-2"><span id="baseSalaryLabel" class="text-slate-400">เงินเดือนประจำ</span><b>฿<span id="baseSalary">0</span></b></div>
+                <div class="flex justify-between border-b border-slate-800 pb-2"><span class="text-slate-400">เบี้ยขยัน</span><b>฿<span id="attendanceBonus">0</span></b></div>
+                <div class="flex justify-between border-b border-slate-800 pb-2"><span id="repairRateLabel" class="text-slate-400">ค่ารอบซ่อม</span><b>฿<span id="repairPay">0</span></b></div>
+                <div class="flex justify-between border-b border-slate-800 pb-2"><span class="text-slate-400">OT รวม</span><b>฿<span id="totalOT">0</span></b></div>
+                <div id="otBreakdown" class="pl-3 text-xs text-slate-500 space-y-1"></div>
+                <div class="flex justify-between border-b border-slate-800 pb-2"><span class="text-slate-400">ค่าทำงานวันหยุด</span><b>฿<span id="holidayPay">0</span></b></div>
+                <div class="flex justify-between border-b border-slate-800 pb-2"><span class="text-slate-400">เงินพิเศษ</span><b>฿<span id="specialIncome">0</span></b></div>
+                <div class="flex justify-between border-b border-slate-800 pb-2 text-red-400"><span>รายการหัก</span><b>-฿<span id="totalDeductions">0</span></b></div>
+            </div>
+            <div class="pt-4 mt-4 text-center border-t border-slate-700"><p class="text-xs text-slate-500">รายได้สุทธิ</p><div class="text-4xl font-black text-emerald-400">฿<span id="netIncome">0</span></div></div>
+        </aside>
     </div>
+
+    <section class="glass-card rounded-3xl p-6">
+        <h2 class="text-lg font-bold text-red-300 mb-4">➖ รายการหัก</h2>
+        <div class="grid grid-cols-1 md:grid-cols-5 gap-3">
+            <input id="deduction_title" placeholder="ชื่อรายการ เช่น มาสาย" class="p-3 rounded-xl bg-slate-900/50 border border-slate-700">
+            <input id="deduction_amount" type="number" min="0" step="0.01" placeholder="จำนวนเงิน" class="p-3 rounded-xl bg-slate-900/50 border border-slate-700">
+            <input id="deduction_date" type="date" class="p-3 rounded-xl bg-slate-900/50 border border-slate-700">
+            <input id="deduction_note" placeholder="หมายเหตุ" class="p-3 rounded-xl bg-slate-900/50 border border-slate-700">
+            <button onclick="addDeduction()" class="bg-red-500/20 text-red-300 border border-red-500/30 rounded-xl font-bold">เพิ่มรายการหัก</button>
+        </div>
+        <div id="deductionList" class="mt-4 space-y-2 text-sm"></div>
+    </section>
+</div>
 
 <script type="module">
     import { initializeApp } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-app.js";
     import { getAuth, onAuthStateChanged, signOut } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-auth.js";
     import { getFirestore, collection, addDoc, getDocs, deleteDoc, doc, getDoc } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore.js";
+    import { getLatestPayrollSettings, listSalaryPeriods, createSalaryPeriod, formatSalaryPeriod, isDateInPeriod, settingsForPeriod, calculateSalarySummary, parseWorkDate } from "./salary-service.js";
 
-    // Firebase Config
     const firebaseConfig = { apiKey:"AIzaSyARVRI8rgPGRoZis4j8jIbYbe3AOYEq2ck", authDomain:"database55.firebaseapp.com", projectId:"database55" };
     const app = initializeApp(firebaseConfig);
     const auth = getAuth(app);
     const db = getFirestore(app);
-
     const colRef = collection(db,"employees","emp_001","work_logs");
     const empRef = doc(db,"employees","emp_001");
-    const defaultPayrollSettings = { base_wage: 471, repair_rate: 50, ot_rate: 60, bonus_rate: 900, extra_income: 0 };
+    let allRows = [];
+    let currentSettings;
+    let selectedPeriodKey = "";
 
-    const toNumber = (value, fallback = 0) => {
-        const number = Number(value);
-        return Number.isFinite(number) ? number : fallback;
+    const money = value => Number(value || 0).toLocaleString("th-TH", { maximumFractionDigits: 2 });
+    const escapeHtml = value => String(value ?? "").replace(/[&<>"']/g, char => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#039;"}[char]));
+
+    window.showToast = (message, type = "success") => {
+        const toast = document.createElement("div");
+        toast.className = `toast-animate px-5 py-3 rounded-2xl border glass-card shadow-xl text-sm ${type === "error" ? "text-red-400 border-red-500/50" : "text-emerald-400 border-emerald-500/50"}`;
+        toast.textContent = message;
+        document.getElementById("toastContainer").appendChild(toast);
+        setTimeout(() => toast.remove(), 3000);
     };
 
-    const money = (value) => Math.round(toNumber(value)).toLocaleString();
+    function currentPeriod() {
+        if (!selectedPeriodKey) return listSalaryPeriods(1, new Date(), currentSettings)[0];
+        const [year, month] = selectedPeriodKey.split("-").map(Number);
+        return createSalaryPeriod(year, month - 1, currentSettings);
+    }
 
-    function getPayrollSettings(cycleKey, allData) {
-        const settingsRows = allData
-            .filter(item => item.entry_type === "payroll_settings")
-            .sort((a, b) => String(b.saved_at || "").localeCompare(String(a.saved_at || "")));
-        const data = settingsRows[0]?.payroll_settings || {};
+    function setupPeriodPicker() {
+        const picker = document.getElementById("periodPicker");
+        const currentKey = selectedPeriodKey || listSalaryPeriods(1, new Date(), currentSettings)[0].key;
+        picker.innerHTML = listSalaryPeriods(18, new Date(), currentSettings).map(period =>
+            `<option value="${period.key}" ${period.key === currentKey ? "selected" : ""}>${formatSalaryPeriod(period)}</option>`
+        ).join("");
+        selectedPeriodKey = picker.value;
+    }
 
-        const extraIncome = data.extra_income_cycle === cycleKey ? Math.max(0, toNumber(data.extra_income, defaultPayrollSettings.extra_income)) : 0;
-        return {
-            base_wage: toNumber(data.base_wage, defaultPayrollSettings.base_wage),
-            repair_rate: toNumber(data.repair_rate, defaultPayrollSettings.repair_rate),
-            ot_rate: toNumber(data.ot_rate, defaultPayrollSettings.ot_rate),
-            bonus_rate: toNumber(data.bonus_rate, defaultPayrollSettings.bonus_rate),
-            extra_income: extraIncome
+    function statusBadge(status) {
+        const colors = status.includes("ขาด") ? "text-red-400 bg-red-500/10" : status.includes("ลา") ? "text-yellow-400 bg-yellow-500/10" : status.includes("หยุด") || status.includes("นักขัต") ? "text-purple-400 bg-purple-500/10" : "text-emerald-400 bg-emerald-500/10";
+        return `<span class="px-3 py-1 rounded-full text-[10px] font-bold ${colors}">${escapeHtml(status)}</span>`;
+    }
+
+    async function refreshRows() {
+        const snap = await getDocs(colRef);
+        allRows = [];
+        snap.forEach(item => allRows.push({ id: item.id, ...item.data() }));
+        currentSettings = getLatestPayrollSettings(allRows);
+        if (!selectedPeriodKey) setupPeriodPicker();
+        render();
+    }
+
+    function render() {
+        const period = currentPeriod();
+        const settings = settingsForPeriod(allRows, period);
+        const workLogs = allRows.filter(row => row.entry_type !== "payroll_settings" && row.entry_type !== "deduction" && row.work_date && isDateInPeriod(row.work_date, period));
+        const deductions = allRows.filter(row => row.entry_type === "deduction" && isDateInPeriod(row.date || row.work_date, period));
+        const summary = calculateSalarySummary({ workLogs, deductions, settings });
+        document.getElementById("currentCycleText").textContent = `(${formatSalaryPeriod(period)})`;
+
+        document.getElementById("tableBody").innerHTML = [...workLogs].sort((a,b) => parseWorkDate(b.work_date) - parseWorkDate(a.work_date)).map(row => {
+            const date = parseWorkDate(row.work_date);
+            return `<tr class="hover:bg-slate-800/30"><td class="p-4 text-left">${date?.toLocaleDateString("th-TH") || "-"}</td><td>${statusBadge(row.work_status || "-")}</td><td>${Number(row.repair_count || 0)}</td><td>${Number(row.ot_hours || 0) || "-"}</td><td>${Number(row.ot_multiplier || settings.defaultOtMultiplier)}x</td><td><button onclick="deleteRow('${row.id}')" class="text-red-400 p-2">🗑</button></td></tr>`;
+        }).join("") || '<tr><td colspan="6" class="p-8 text-slate-500">ยังไม่มีข้อมูลในรอบนี้</td></tr>';
+
+        const ids = {
+            workedDays: summary.attendance.workedDays, leaveDays: summary.attendance.leaveDays, absentDays: summary.attendance.absentDays,
+            holidayWorkedDays: summary.attendance.holidayWorkedDays, repairs: summary.attendance.repairRounds, totalOtHours: summary.attendance.otHours,
+            baseSalary: summary.baseSalary, attendanceBonus: summary.attendanceBonus, repairPay: summary.repairPay,
+            totalOT: summary.totalOT, holidayPay: summary.holidayPay, specialIncome: summary.specialIncome,
+            totalDeductions: summary.totalDeductions, netIncome: summary.netIncome
         };
+        Object.entries(ids).forEach(([id,value]) => { document.getElementById(id).textContent = money(value); });
+        document.getElementById("baseSalaryLabel").textContent = settings.employmentType === "monthly" ? "เงินเดือนประจำ" : "ค่าแรงตามวัน (โหมดเดิม)";
+        document.getElementById("repairRateLabel").textContent = `ค่ารอบซ่อม (฿${money(settings.repairRoundRate)}/รอบ)`;
+        document.getElementById("ot_multiplier").value = String(settings.defaultOtMultiplier);
+        document.getElementById("otBreakdown").innerHTML = Object.entries(summary.otByMultiplier).map(([multiplier, amount]) => `<div class="flex justify-between"><span>OT ${multiplier}x</span><span>฿${money(amount)}</span></div>`).join("");
+        document.getElementById("deductionList").innerHTML = deductions.map(item => `<div class="flex flex-wrap justify-between gap-2 bg-slate-900/40 p-3 rounded-xl"><span><b>${escapeHtml(item.title)}</b> · ${escapeHtml(item.date || item.work_date)} <small class="text-slate-500">${escapeHtml(item.note || "")}</small></span><span class="text-red-400">-฿${money(item.amount)} <button onclick="deleteRow('${item.id}')" class="ml-2">🗑</button></span></div>`).join("") || '<p class="text-slate-500">ไม่มีรายการหักในรอบนี้</p>';
     }
 
-    function updatePayrollLabels(settings) {
-        document.getElementById('statusFullOption').textContent = `เต็มวัน (${money(settings.base_wage)} บ.)`;
-        document.getElementById('statusHalfOption').textContent = `ครึ่งวัน (${money(settings.base_wage / 2)} บ.)`;
-        document.getElementById('statusPublicOption').textContent = `นักขัตฤกษ์ (${money(settings.base_wage * 2)} บ.)`;
-        document.getElementById('repairRateLabel').textContent = `ค่ารอบซ่อม (฿${money(settings.repair_rate)})`;
-        document.getElementById('bonusRateValue').textContent = `+฿${money(settings.bonus_rate)}`;
-
-        const extraIncomeRow = document.getElementById('extraIncomeRow');
-        document.getElementById('extraIncomeValue').textContent = `+฿${money(settings.extra_income)}`;
-        extraIncomeRow.className = `flex justify-between items-center border-b border-slate-800 pb-2 italic ${settings.extra_income > 0 ? 'text-emerald-400' : 'text-slate-500'}`;
-    }
-
-    // ฟังก์ชันแสดงการแจ้งเตือน (Toast)
-    window.showToast = (message, type = 'success') => {
-        const toastContainer = document.getElementById('toastContainer');
-        const toast = document.createElement('div');
-        const bgColor = type === 'success' ? 'bg-emerald-500/20 border-emerald-500/50 text-emerald-400' : 'bg-red-500/20 border-red-500/50 text-red-400';
-        const icon = type === 'success' ? '✅' : '🗑️';
-
-        toast.className = `toast-animate flex items-center gap-3 px-5 py-3 rounded-2xl border glass-card ${bgColor} shadow-xl min-w-[200px]`;
-        toast.innerHTML = `<span>${icon}</span> <span class="text-sm font-medium">${message}</span>`;
-
-        toastContainer.appendChild(toast);
-        setTimeout(() => {
-            toast.style.opacity = '0';
-            toast.style.transform = 'translateX(20px)';
-            toast.style.transition = 'all 0.3s ease';
-            setTimeout(() => toast.remove(), 300);
-        }, 3000);
-    };
-
-    onAuthStateChanged(auth, async u=>{
-        if(!u) window.location.replace("login.html");
-        else {
-            try {
-                const emp = await getDoc(empRef);
-                const data = emp.exists() ? emp.data() : { name: "ไม่พบข้อมูล", position: "-" };
-                userDisplay.innerHTML = `
-                    <span class="inline-block w-2 h-2 rounded-full bg-emerald-500"></span>
-                    พนักงาน: <strong>${data.name}</strong> <span class="mx-1 text-slate-600">|</span> แผนก: ${data.position}
-                `;
-                await loadData();
-            } catch (error) {
-                console.error("LOAD EMPLOYEE ERROR:", error);
-                showToast("ไม่มีสิทธิ์อ่านข้อมูล Firebase กรุณาตรวจ Firestore rules", "error");
-            }
-        }
-    });
-
-    window.logout=()=>signOut(auth);
-
-    function getCurrentCycleRange() {
-        const now = new Date();
-        let startYear = now.getFullYear();
-        let startMonth = now.getMonth();
-        if (now.getDate() < 26) { startMonth -= 1; }
-        const startDate = new Date(startYear, startMonth, 26, 0, 0, 0);
-        const endDate = new Date(startYear, startMonth + 1, 25, 23, 59, 59);
-        return { startDate, endDate };
-    }
-
-    function getThaiDateRangeText(start, end) {
-        const months = ["มกราคม", "กุมภาพันธ์", "มีนาคม", "เมษายน", "พฤษภาคม", "มิถุนายน", "กรกฎาคม", "สิงหาคม", "กันยายน", "ตุลาคม", "พฤศจิกายน", "ธันวาคม"];
-        return `(รอบ ${start.getDate()} ${months[start.getMonth()]} - ${end.getDate()} ${months[end.getMonth()]})`;
-    }
-
-    function getCycleKey(startDate) {
-        return `${startDate.getFullYear()}-${String(startDate.getMonth() + 1).padStart(2, '0')}-26`;
-    }
-
-    // เพิ่มข้อมูล
     window.addData = async () => {
-        if(!work_date.value){ alert("กรุณาเลือกวันที่"); return; }
+        const date = document.getElementById("work_date").value;
+        if (!date) return alert("กรุณาเลือกวันที่");
         try {
-            await addDoc(colRef,{
-                work_date: work_date.value,
-                work_status: work_status.value,
-                repair_count: Number(repair_count.value || 0),
-                ot_hours: Number(ot_hours.value || 0)
+            await addDoc(colRef, {
+                entry_type: "work_log", work_date: date, work_status: document.getElementById("work_status").value,
+                repair_count: Math.max(0, Number(document.getElementById("repair_count").value || 0)),
+                ot_hours: Math.max(0, Number(document.getElementById("ot_hours").value || 0)),
+                ot_multiplier: Number(document.getElementById("ot_multiplier").value),
+                holiday_fraction: Number(document.getElementById("holiday_fraction").value),
+                saved_at: new Date().toISOString()
             });
-
-            // แจ้งเตือนเมื่อบันทึกสำเร็จ
-            const d = new Date(work_date.value);
-            const dateStr = d.toLocaleDateString('th-TH', {day:'2-digit', month:'short'});
-            showToast(`บันทึกข้อมูลวันที่ ${dateStr} เรียบร้อยแล้ว`);
-
-            repair_count.value = ""; ot_hours.value = "";
-            loadData();
-        } catch (e) { showToast("เกิดข้อผิดพลาดในการบันทึก", "error"); }
+            document.getElementById("repair_count").value = "";
+            document.getElementById("ot_hours").value = "";
+            showToast("บันทึกข้อมูลเรียบร้อยแล้ว");
+            await refreshRows();
+        } catch (error) { console.error("SAVE WORK ERROR:", error); showToast("บันทึกข้อมูลไม่สำเร็จ", "error"); }
     };
 
-    function getStatusBadge(status){
-        if(status==='เต็มวัน') return '<span class="px-3 py-1 rounded-full text-[10px] font-bold bg-emerald-500/10 text-emerald-400 border border-emerald-500/20">เต็มวัน</span>';
-        if(status==='ครึ่งวัน') return '<span class="px-3 py-1 rounded-full text-[10px] font-bold bg-yellow-500/10 text-yellow-400 border border-yellow-500/20">ครึ่งวัน</span>';
-        if(status==='นักขัตฤกษ์') return '<span class="px-3 py-1 rounded-full text-[10px] font-bold bg-purple-500/10 text-purple-400 border border-purple-500/20">นักขัตฤกษ์</span>';
-        return '<span class="px-3 py-1 rounded-full text-[10px] font-bold bg-slate-700/50 text-slate-400 border border-slate-600/30">หยุด</span>';
-    }
-
-    async function loadData(){
+    window.addDeduction = async () => {
+        const title = document.getElementById("deduction_title").value.trim();
+        const amount = Number(document.getElementById("deduction_amount").value);
+        const date = document.getElementById("deduction_date").value;
+        if (!title || !date || !Number.isFinite(amount) || amount <= 0) return alert("กรุณากรอกชื่อ วันที่ และจำนวนเงินที่มากกว่า 0");
         try {
-            const { startDate, endDate } = getCurrentCycleRange();
-            const cycleKey = getCycleKey(startDate);
-            const snap = await getDocs(colRef);
-
-            const allData = [];
-            snap.forEach(d=>allData.push({id:d.id,...d.data()}));
-            const payrollSettings = getPayrollSettings(cycleKey, allData);
-            updatePayrollLabels(payrollSettings);
-
-            document.getElementById('currentCycleText').textContent = getThaiDateRangeText(startDate, endDate);
-
-            const filteredData = allData.filter(item => {
-                if (item.entry_type === "payroll_settings") return false;
-                const d = new Date(item.work_date);
-                return d >= startDate && d <= endDate;
-            }).sort((a,b)=>new Date(b.work_date)-new Date(a.work_date));
-
-            tableBody.innerHTML="";
-            let s={f:0, h:0, n:0, r:0, off:0, oNormal:0, oDouble:0};
-
-            filteredData.forEach(row=>{
-                const d = new Date(row.work_date);
-                const dateStr = d.toLocaleDateString('th-TH', {day:'2-digit', month:'short', year:'2-digit'});
-                const isHoliday = row.work_status === 'หยุด';
-                const isPublicHoliday = row.work_status === 'นักขัตฤกษ์';
-                const otNormalHrs = (isHoliday || isPublicHoliday) ? 0 : Number(row.ot_hours || 0);
-                const otDoubleHrs = (isHoliday || isPublicHoliday) ? Number(row.ot_hours || 0) : 0;
-
-                tableBody.innerHTML+=`
-                <tr class="hover:bg-slate-800/30 transition-colors group">
-                    <td class="p-4 text-sm font-medium text-slate-300 text-left">${dateStr}</td>
-                    <td class="p-4">${getStatusBadge(row.work_status)}</td>
-                    <td class="p-4 text-sm font-semibold text-cyan-400">${row.repair_count}</td>
-                    <td class="p-4 text-sm text-slate-400">${otNormalHrs || '-'}</td>
-                    <td class="p-4 text-sm text-orange-400 font-bold">${otDoubleHrs || '-'}</td>
-                    <td class="p-4">
-                        <button onclick="deleteRow('${row.id}')" class="opacity-40 group-hover:opacity-100 hover:text-red-400 p-2">
-                            <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-4v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
-                            </svg>
-                        </button>
-                    </td>
-                </tr>`;
-
-                if(row.work_status==='เต็มวัน') s.f++;
-                if(row.work_status==='ครึ่งวัน') s.h++;
-                if(row.work_status==='นักขัตฤกษ์') s.n++;
-                if(row.work_status==='หยุด') s.off++;
-                s.r += Number(row.repair_count || 0);
-                if(isHoliday || isPublicHoliday) { s.oDouble += (otDoubleHrs * (payrollSettings.base_wage / 4)); }
-                else { s.oNormal += (otNormalHrs * payrollSettings.ot_rate); }
-            });
-
-            const wageNormal = s.f * payrollSettings.base_wage;
-            const wageHalf = s.h * (payrollSettings.base_wage / 2);
-            const wagePublic = s.n * (payrollSettings.base_wage * 2);
-            const totalOT = s.oNormal + s.oDouble;
-            const repairIncome = s.r * payrollSettings.repair_rate;
-            const workIncomeTotal = wageNormal + wageHalf + wagePublic + repairIncome + totalOT;
-            const fixedBonus = payrollSettings.bonus_rate;
-            const extraIncome = payrollSettings.extra_income;
-            const totalIncome = workIncomeTotal + fixedBonus + extraIncome;
-
-            document.getElementById('normalDays').textContent = (s.f + (s.h * 0.5));
-            document.getElementById('publicDays').textContent = s.n;
-            document.getElementById('repairs').textContent = s.r;
-            document.getElementById('halfDays').textContent = s.h;
-            document.getElementById('cashFull').textContent = wageNormal.toLocaleString();
-            document.getElementById('cashPublic').textContent = wagePublic.toLocaleString();
-            document.getElementById('cashHalf').textContent = wageHalf.toLocaleString();
-            document.getElementById('cashRepair').textContent = repairIncome.toLocaleString();
-            document.getElementById('cashOT').textContent = Math.round(totalOT).toLocaleString();
-            document.getElementById('workIncomeTotal').textContent = Math.round(workIncomeTotal).toLocaleString();
-            document.getElementById('totalCash').textContent = Math.round(totalIncome).toLocaleString();
-        } catch (error) {
-            console.error("LOAD DATA ERROR:", error);
-            showToast("โหลดข้อมูลไม่ได้ กรุณาตรวจ Firestore rules", "error");
-        }
-    }
-
-    window.deleteRow = async (id) => {
-        if(!confirm("ยืนยันการลบข้อมูลนี้?")) return;
-        try {
-            await deleteDoc(doc(db,"employees","emp_001","work_logs",id));
-            showToast("ลบข้อมูลเรียบร้อยแล้ว", "error");
-            loadData();
-        } catch (e) { showToast("ไม่สามารถลบข้อมูลได้", "error"); }
+            await addDoc(colRef, { entry_type: "deduction", title, amount, date, work_date: date, note: document.getElementById("deduction_note").value.trim(), saved_at: new Date().toISOString() });
+            ["deduction_title","deduction_amount","deduction_note"].forEach(id => document.getElementById(id).value = "");
+            showToast("เพิ่มรายการหักเรียบร้อยแล้ว");
+            await refreshRows();
+        } catch (error) { console.error("SAVE DEDUCTION ERROR:", error); showToast("เพิ่มรายการหักไม่สำเร็จ", "error"); }
     };
+
+    window.deleteRow = async id => {
+        if (!confirm("ยืนยันการลบข้อมูลนี้?")) return;
+        try { await deleteDoc(doc(db,"employees","emp_001","work_logs",id)); showToast("ลบข้อมูลเรียบร้อยแล้ว","error"); await refreshRows(); }
+        catch (error) { console.error("DELETE ERROR:", error); showToast("ไม่สามารถลบข้อมูลได้","error"); }
+    };
+    window.logout = () => signOut(auth);
+
+    document.getElementById("periodPicker").onchange = event => { selectedPeriodKey = event.target.value; render(); };
+    document.getElementById("work_date").onchange = event => {
+        const date = parseWorkDate(event.target.value);
+        if (date?.getDay() === 6 && document.getElementById("work_status").value === "ทำงานปกติ") document.getElementById("work_status").value = "ครึ่งวันตามตาราง";
+    };
+
+    onAuthStateChanged(auth, async user => {
+        if (!user) return window.location.replace("login.html");
+        try {
+            const employee = await getDoc(empRef);
+            const data = employee.exists() ? employee.data() : { name:"ไม่พบข้อมูล", position:"-" };
+            document.getElementById("userDisplay").innerHTML = `<span class="text-emerald-500">●</span> พนักงาน: <strong>${escapeHtml(data.name)}</strong> | แผนก: ${escapeHtml(data.position)}`;
+            const today = new Date().toISOString().split("T")[0];
+            document.getElementById("work_date").value = today;
+            document.getElementById("deduction_date").value = today;
+            await refreshRows();
+        } catch (error) { console.error("LOAD ERROR:", error); showToast("โหลดข้อมูลไม่ได้ กรุณาตรวจ Firestore rules","error"); }
+    });
 </script>
 </body>
 </html>

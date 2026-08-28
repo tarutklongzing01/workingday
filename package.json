@@ -1,4 +1,11 @@
 {
+  "type": "module",
+  "scripts": {
+    "start": "node server.mjs",
+    "build": "node validate-project.mjs",
+    "lint": "node --check server.mjs && node --check salary-service.js && node --check validate-project.mjs && node --check salary-service.test.js",
+    "test": "node --test salary-service.test.js"
+  },
   "dependencies": {
     "cors": "^2.8.6",
     "express": "^5.2.1",

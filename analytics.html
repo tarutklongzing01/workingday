@@ -1,281 +1,112 @@
 <!DOCTYPE html>
 <html lang="th">
 <head>
-    <meta charset="UTF-8">
-    <title>Analytics Dashboard - Year 2569</title>
-    <script src="https://cdn.tailwindcss.com"></script>
-    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+    <title>WorkingDay Analytics</title>
+    <script src="https://cdn.tailwindcss.com"></script><script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
     <link href="https://fonts.googleapis.com/css2?family=Kanit:wght@300;400;600&display=swap" rel="stylesheet">
-    <style>
-        body { 
-            font-family: 'Kanit', sans-serif; 
-            background: radial-gradient(circle at top left, #1e293b, #0f172a); 
-            color: #f1f5f9; 
-            min-height: 100vh;
-        }
-        .glass-card { 
-            background: rgba(30, 41, 59, 0.7); 
-            backdrop-filter: blur(12px);
-            -webkit-backdrop-filter: blur(12px);
-            border: 1px solid rgba(255, 255, 255, 0.1); 
-            box-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.37);
-        }
-        .chart-container { position: relative; height: 300px; width: 100%; }
-
-        /* Custom Dropdown Styling */
-        .custom-select-wrapper {
-            position: relative;
-            display: inline-block;
-        }
-        
-        .custom-select {
-            appearance: none;
-            background: rgba(30, 41, 59, 0.6);
-            backdrop-filter: blur(10px);
-            -webkit-backdrop-filter: blur(10px);
-            color: #f8fafc;
-            border: 1px solid rgba(251, 146, 60, 0.4);
-            padding: 10px 45px 10px 45px;
-            border-radius: 18px;
-            font-weight: 600;
-            font-size: 0.95rem;
-            cursor: pointer;
-            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
-            outline: none;
-            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.2);
-            background-image: url("data:image/svg+xml;charset=UTF-8,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23fb923c' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'%3e%3cpolyline points='6 9 12 15 18 9'%3e%3c/polyline%3e%3c/svg%3e");
-            background-repeat: no-repeat;
-            background-position: right 15px center;
-            background-size: 1.1em;
-        }
-
-        .custom-select:hover {
-            background: rgba(51, 65, 85, 0.8);
-            border-color: #fb923c;
-            box-shadow: 0 0 20px rgba(251, 146, 60, 0.25);
-            transform: translateY(-2px);
-        }
-
-        .custom-select:focus {
-            border-color: #fb923c;
-            box-shadow: 0 0 0 3px rgba(251, 146, 60, 0.2);
-        }
-
-        .custom-select option {
-            background: #1e293b;
-            color: #f1f5f9;
-        }
-
-        .icon-calendar {
-            position: absolute;
-            left: 15px;
-            top: 50%;
-            transform: translateY(-50%);
-            color: #fb923c;
-            pointer-events: none;
-            z-index: 10;
-        }
-    </style>
+    <style>body{font-family:'Kanit',sans-serif;background:radial-gradient(circle at top left,#1e293b,#0f172a);color:#f1f5f9;min-height:100vh}.glass-card{background:rgba(30,41,59,.7);backdrop-filter:blur(12px);border:1px solid rgba(255,255,255,.1);box-shadow:0 8px 32px rgba(0,0,0,.37)}.chart-container{position:relative;height:320px;width:100%}</style>
 </head>
-
 <body class="p-4 md:p-8">
-    <div class="max-w-7xl mx-auto space-y-8">
-
-        <div class="flex flex-col md:flex-row justify-between items-start md:items-center gap-4">
-            <div>
-                <h1 class="text-4xl font-black bg-gradient-to-r from-orange-400 via-amber-500 to-orange-600 bg-clip-text text-transparent uppercase tracking-tight">📊 Analytics 2569</h1>
-                <div class="flex items-center gap-4 mt-6">
-                    <span class="text-slate-400 text-sm font-bold tracking-wide uppercase">รอบวิกประจำเดือน</span>
-                    <div class="custom-select-wrapper group">
-                        <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 icon-calendar" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z" />
-                        </svg>
-                        <select id="monthPicker" class="custom-select"></select>
-                    </div>
-                </div>
-            </div>
-            <a href="index.html" class="px-6 py-3 bg-slate-800/50 hover:bg-slate-700/80 backdrop-blur-md rounded-2xl text-slate-300 text-sm font-semibold border border-slate-700/50 flex items-center gap-2 transition-all shadow-lg hover:scale-105 active:scale-95">
-                <span>←</span> กลับหน้าหลัก
-            </a>
+<div class="max-w-7xl mx-auto space-y-8">
+    <header class="flex flex-col md:flex-row justify-between md:items-center gap-4">
+        <div><h1 class="text-4xl font-black bg-gradient-to-r from-orange-400 to-amber-500 bg-clip-text text-transparent">📊 ANALYTICS</h1>
+            <label class="block mt-5 text-sm text-slate-400">รอบเงินเดือน <select id="periodPicker" class="ml-2 bg-slate-800 border border-orange-500/40 rounded-xl p-3 text-white"></select></label>
         </div>
+        <a href="index.html" class="px-6 py-3 bg-slate-800 rounded-2xl border border-slate-700">← กลับหน้าหลัก</a>
+    </header>
 
-        <div class="grid grid-cols-2 lg:grid-cols-4 gap-4 md:gap-6">
-            <div class="glass-card p-6 rounded-[2rem] border-l-4 border-emerald-500">
-                <p class="text-slate-400 text-xs uppercase font-bold mb-1 tracking-widest">ทำงานเต็มวัน</p>
-                <h2 class="text-4xl font-black text-white"><span id="statFull">0</span> <small class="text-sm font-normal text-emerald-500">วัน</small></h2>
-            </div>
-            <div class="glass-card p-6 rounded-[2rem] border-l-4 border-yellow-500">
-                <p class="text-slate-400 text-xs uppercase font-bold mb-1 tracking-widest">ทำงานครึ่งวัน</p>
-                <h2 class="text-4xl font-black text-white"><span id="statHalf">0</span> <small class="text-sm font-normal text-yellow-500">วัน</small></h2>
-            </div>
-            <div class="glass-card p-6 rounded-[2rem] border-l-4 border-red-500">
-                <p class="text-slate-400 text-xs uppercase font-bold mb-1 tracking-widest">วันหยุด</p>
-                <h2 class="text-4xl font-black text-white"><span id="statOff">0</span> <small class="text-sm font-normal text-red-500">วัน</small></h2>
-            </div>
-            <div class="glass-card p-6 rounded-[2rem] border-l-4 border-orange-500">
-                <p class="text-slate-400 text-xs uppercase font-bold mb-1 tracking-widest">รอบซ่อมรวม</p>
-                <h2 class="text-4xl font-black text-white"><span id="statTotalRepairs">0</span> <small class="text-sm font-normal text-orange-500">รอบ</small></h2>
-            </div>
+    <section class="grid grid-cols-2 md:grid-cols-4 gap-4">
+        <div class="glass-card p-5 rounded-3xl"><p class="text-xs text-slate-400">เงินเดือนประจำ</p><b class="text-2xl">฿<span id="baseSalary">0</span></b></div>
+        <div class="glass-card p-5 rounded-3xl"><p class="text-xs text-slate-400">รายได้เสริม</p><b class="text-2xl text-cyan-400">฿<span id="extraIncome">0</span></b></div>
+        <div class="glass-card p-5 rounded-3xl"><p class="text-xs text-slate-400">OT</p><b class="text-2xl text-orange-400">฿<span id="totalOT">0</span></b></div>
+        <div class="glass-card p-5 rounded-3xl"><p class="text-xs text-slate-400">ค่าทำงานวันหยุด</p><b class="text-2xl text-purple-400">฿<span id="holidayPay">0</span></b></div>
+        <div class="glass-card p-5 rounded-3xl"><p class="text-xs text-slate-400">รอบซ่อม</p><b class="text-2xl">฿<span id="repairPay">0</span></b></div>
+        <div class="glass-card p-5 rounded-3xl"><p class="text-xs text-slate-400">เบี้ยขยัน</p><b class="text-2xl">฿<span id="attendanceBonus">0</span></b></div>
+        <div class="glass-card p-5 rounded-3xl"><p class="text-xs text-slate-400">รายการหัก</p><b class="text-2xl text-red-400">-฿<span id="deductions">0</span></b></div>
+        <div class="glass-card p-5 rounded-3xl border-l-4 border-emerald-500"><p class="text-xs text-slate-400">รายได้สุทธิ</p><b class="text-2xl text-emerald-400">฿<span id="netIncome">0</span></b></div>
+    </section>
+
+    <section class="glass-card p-6 rounded-3xl">
+        <h2 class="font-bold text-orange-400 mb-4">Attendance รอบที่เลือก</h2>
+        <div class="grid grid-cols-2 md:grid-cols-6 gap-4 text-center">
+            <div><b id="workedDays" class="text-2xl">0</b><p class="text-xs text-slate-500">วันทำงาน</p></div>
+            <div><b id="leaveDays" class="text-2xl">0</b><p class="text-xs text-slate-500">วันลา</p></div>
+            <div><b id="absentDays" class="text-2xl">0</b><p class="text-xs text-slate-500">วันขาด</p></div>
+            <div><b id="holidayWorkedDays" class="text-2xl">0</b><p class="text-xs text-slate-500">วันหยุดที่ทำงาน</p></div>
+            <div><b id="repairRounds" class="text-2xl">0</b><p class="text-xs text-slate-500">รอบซ่อม</p></div>
+            <div><b id="otHours" class="text-2xl">0</b><p class="text-xs text-slate-500">ชั่วโมง OT</p></div>
         </div>
+    </section>
 
-        <div class="grid lg:grid-cols-2 gap-8">
-            <div class="glass-card p-6 rounded-[2.5rem]">
-                <h3 class="text-orange-400 font-bold mb-4 flex items-center gap-2">🔧 สถิติการวิ่งซ่อมรายวัน</h3>
-                <div class="chart-container"><canvas id="repairsChart"></canvas></div>
-            </div>
-            <div class="glass-card p-6 rounded-[2.5rem]">
-                <h3 class="text-yellow-400 font-bold mb-4 flex items-center gap-2">🌗 สถิติวันทำงานครึ่งวัน</h3>
-                <div class="chart-container"><canvas id="halfDayChart"></canvas></div>
-            </div>
-        </div>
-
-        <div class="glass-card p-6 md:p-10 rounded-[3rem]">
-            <h3 class="text-orange-400 font-bold mb-6 flex items-center gap-2 text-xl">💰 แนวโน้มรายได้ (บาท)</h3>
-            <div class="chart-container" style="height: 400px;"><canvas id="incomeChart"></canvas></div>
-        </div>
-
+    <div class="grid lg:grid-cols-2 gap-8">
+        <section class="glass-card p-6 rounded-3xl"><h3 class="text-orange-400 font-bold mb-4">องค์ประกอบรายได้รอบที่เลือก</h3><div class="chart-container"><canvas id="compositionChart"></canvas></div></section>
+        <section class="glass-card p-6 rounded-3xl"><h3 class="text-cyan-400 font-bold mb-4">Attendance</h3><div class="chart-container"><canvas id="attendanceChart"></canvas></div></section>
     </div>
-
+    <section class="glass-card p-6 md:p-10 rounded-3xl"><h3 class="text-emerald-400 font-bold mb-4">รายได้แต่ละ Salary Period</h3><div class="chart-container" style="height:400px"><canvas id="incomeChart"></canvas></div></section>
+</div>
 <script type="module">
     import { initializeApp } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-app.js";
     import { getAuth, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-auth.js";
     import { getFirestore, collection, getDocs } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore.js";
+    import { getLatestPayrollSettings, listSalaryPeriods, createSalaryPeriod, formatSalaryPeriod, isDateInPeriod, settingsForPeriod, calculateSalarySummary } from "./salary-service.js";
 
     const firebaseConfig = { apiKey:"AIzaSyARVRI8rgPGRoZis4j8jIbYbe3AOYEq2ck", authDomain:"database55.firebaseapp.com", projectId:"database55" };
     const app = initializeApp(firebaseConfig);
-    const auth = getAuth(app);
-    const db = getFirestore(app);
-    const colRef = collection(db,"employees","emp_001","work_logs");
+    const auth = getAuth(app), db = getFirestore(app), colRef = collection(db,"employees","emp_001","work_logs");
+    const picker = document.getElementById("periodPicker");
+    let rows = [], settings, periods = [], charts = {};
+    const money = value => Number(value || 0).toLocaleString("th-TH",{maximumFractionDigits:2});
 
-    let allData = [];
-    let charts = {};
-    const monthsNames = ["มกราคม", "กุมภาพันธ์", "มีนาคม", "เมษายน", "พฤษภาคม", "มิถุนายน", "กรกฎาคม", "สิงหาคม", "กันยายน", "ตุลาคม", "พฤศจิกายน", "ธันวาคม"];
-
-    const picker = document.getElementById('monthPicker');
-    function initPicker() {
-        const targetYear = 2026; 
-        const now = new Date();
-        const currentMonth = now.getMonth();
-        
-        for (let i = currentMonth + 1; i >= 0; i--) {
-            if (i > 11) continue; 
-            let val = `${targetYear}-${i}`;
-            let label = `${monthsNames[i]} ${targetYear + 543}`;
-            let selected = (i === currentMonth) ? "selected" : "";
-            picker.innerHTML += `<option value="${val}" ${selected}>${label}</option>`;
-        }
+    function dataFor(period) {
+        const periodSettings = settingsForPeriod(rows, period);
+        const workLogs = rows.filter(row => row.entry_type !== "payroll_settings" && row.entry_type !== "deduction" && row.work_date && isDateInPeriod(row.work_date, period));
+        const deductions = rows.filter(row => row.entry_type === "deduction" && isDateInPeriod(row.date || row.work_date, period));
+        return calculateSalarySummary({workLogs,deductions,settings:periodSettings});
     }
 
-    onAuthStateChanged(auth, async u => {
-        if (!u) window.location.replace("login.html");
-        else {
-            initPicker();
-            const snap = await getDocs(colRef);
-            snap.forEach(doc => allData.push(doc.data()));
-            updateDashboard();
-        }
-    });
-
-    function updateDashboard() {
-        if (allData.length === 0) return;
-        const [year, month] = picker.value.split('-').map(Number);
-        
-        const startDate = new Date(year, month - 1, 26, 0, 0, 0);
-        const endDate = new Date(year, month, 25, 23, 59, 59);
-
-        const filtered = allData.filter(r => {
-            const d = new Date(r.work_date);
-            return d >= startDate && d <= endDate;
-        }).sort((a,b) => new Date(a.work_date) - new Date(b.work_date));
-
-        let stats = { full:0, half:0, off:0, repairs:0 };
-        let chartData = { repairs:{}, halfDay:{}, income:{} };
-
-        filtered.forEach(r => {
-            if(r.work_status === 'เต็มวัน') stats.full++;
-            else if(r.work_status === 'ครึ่งวัน') stats.half++;
-            else if(r.work_status === 'หยุด') stats.off++;
-            stats.repairs += Number(r.repair_count || 0);
-
-            const dObj = new Date(r.work_date);
-            const label = `${dObj.getDate()} ${monthsNames[dObj.getMonth()].substring(0,3)}`;
-            
-            chartData.repairs[label] = Number(r.repair_count || 0);
-            chartData.halfDay[label] = (r.work_status === 'ครึ่งวัน' ? 1 : 0);
-            
-            const income = (r.work_status==='เต็มวัน'? 471 : r.work_status==='ครึ่งวัน'? 235.5 : 0) 
-                         + (Number(r.repair_count)*50) 
-                         + (Number(r.ot_hours || 0)*60);
-            chartData.income[label] = income;
-        });
-
-        document.getElementById('statFull').innerText = stats.full;
-        document.getElementById('statHalf').innerText = stats.half;
-        document.getElementById('statOff').innerText = stats.off;
-        document.getElementById('statTotalRepairs').innerText = stats.repairs;
-
-        renderChart("repairsChart", "รอบซ่อม", chartData.repairs, "bar", "#fb923c");
-        renderChart("halfDayChart", "ทำงานครึ่งวัน", chartData.halfDay, "line", "#facc15");
-        renderChart("incomeChart", "รายได้รายวัน", chartData.income, "line", "#fb923c", true);
-    }
-
-    function renderChart(id, label, data, type, color, fill = false) {
+    function drawChart(id, config) {
         if (charts[id]) charts[id].destroy();
-        const ctx = document.getElementById(id).getContext('2d');
-        
-        let gradient = ctx.createLinearGradient(0, 0, 0, 400);
-        gradient.addColorStop(0, color + '66');
-        gradient.addColorStop(1, color + '00');
-
-        charts[id] = new Chart(ctx, {
-            type: type,
-            data: {
-                labels: Object.keys(data),
-                datasets: [{
-                    label: label, data: Object.values(data), borderColor: color,
-                    backgroundColor: fill ? gradient : color + '44', borderWidth: 3, tension: 0.4, fill: fill, pointRadius: 4, pointBackgroundColor: color
-                }]
-            },
-            options: {
-                responsive: true,
-                maintainAspectRatio: false,
-                plugins: { 
-                    legend: { display: false },
-                    tooltip: {
-                        backgroundColor: 'rgba(15, 23, 42, 0.9)',
-                        titleFont: { family: 'Kanit' },
-                        bodyFont: { family: 'Kanit' },
-                        callbacks: {
-                            label: function(context) {
-                                if (id === "halfDayChart") {
-                                    return context.parsed.y === 1 ? "🌗 ทำงานครึ่งวัน" : "❌ ไม่ใช่ครึ่งวัน";
-                                }
-                                return context.dataset.label + ": " + context.parsed.y.toLocaleString();
-                            }
-                        }
-                    }
-                },
-                scales: {
-                    y: { 
-                        beginAtZero: true, 
-                        max: id === "halfDayChart" ? 1.2 : undefined,
-                        ticks: { 
-                            color: '#94a3b8',
-                            stepSize: id === "halfDayChart" ? 1 : undefined,
-                            font: { family: 'Kanit' }
-                        }, 
-                        grid: { color: 'rgba(255,255,255,0.05)' } 
-                    },
-                    x: { 
-                        ticks: { color: '#94a3b8', font: { family: 'Kanit' } }, 
-                        grid: { display: false } 
-                    }
-                }
-            }
-        });
+        charts[id] = new Chart(document.getElementById(id), config);
     }
 
-    picker.onchange = updateDashboard;
+    function render() {
+        const [year,month] = picker.value.split("-").map(Number);
+        const summary = dataFor(createSalaryPeriod(year,month-1,settings));
+        const extra = summary.attendanceBonus + summary.repairPay + summary.totalOT + summary.holidayPay + summary.specialIncome;
+        const values = {
+            baseSalary:summary.baseSalary,extraIncome:extra,totalOT:summary.totalOT,holidayPay:summary.holidayPay,repairPay:summary.repairPay,
+            attendanceBonus:summary.attendanceBonus,deductions:summary.totalDeductions,netIncome:summary.netIncome,
+            workedDays:summary.attendance.workedDays,leaveDays:summary.attendance.leaveDays,absentDays:summary.attendance.absentDays,
+            holidayWorkedDays:summary.attendance.holidayWorkedDays,repairRounds:summary.attendance.repairRounds,otHours:summary.attendance.otHours
+        };
+        Object.entries(values).forEach(([id,value])=>document.getElementById(id).textContent=money(value));
+
+        drawChart("compositionChart",{type:"bar",data:{labels:["เงินเดือน","เบี้ยขยัน","รอบซ่อม","OT","วันหยุด","เงินพิเศษ","หัก"],datasets:[{data:[summary.baseSalary,summary.attendanceBonus,summary.repairPay,summary.totalOT,summary.holidayPay,summary.specialIncome,-summary.totalDeductions],backgroundColor:["#22d3ee","#f59e0b","#fb923c","#a78bfa","#e879f9","#34d399","#f87171"]}]},options:chartOptions(false)});
+        drawChart("attendanceChart",{type:"doughnut",data:{labels:["ทำงาน","ลา","ขาด","ทำงานวันหยุด"],datasets:[{data:[summary.attendance.workedDays,summary.attendance.leaveDays,summary.attendance.absentDays,summary.attendance.holidayWorkedDays],backgroundColor:["#34d399","#facc15","#f87171","#a78bfa"]}]},options:chartOptions(true)});
+
+        const history = [...periods].reverse().map(period=>({period,summary:dataFor(period)}));
+        drawChart("incomeChart",{type:"bar",data:{labels:history.map(item=>item.period.key),datasets:[
+            {label:"Base Salary",data:history.map(item=>item.summary.baseSalary),backgroundColor:"#22d3ee"},
+            {label:"Extra",data:history.map(item=>item.summary.grossIncome-item.summary.baseSalary),backgroundColor:"#f59e0b"},
+            {label:"Deduction",data:history.map(item=>item.summary.totalDeductions),backgroundColor:"#f87171"},
+            {label:"Net Income",data:history.map(item=>item.summary.netIncome),type:"line",borderColor:"#34d399",backgroundColor:"#34d399",tension:.3}
+        ]},options:chartOptions(true)});
+    }
+
+    function chartOptions(showLegend) {
+        return {responsive:true,maintainAspectRatio:false,plugins:{legend:{display:showLegend,labels:{color:"#cbd5e1",font:{family:"Kanit"}}}},scales:{y:{beginAtZero:true,ticks:{color:"#94a3b8"},grid:{color:"rgba(255,255,255,.05)"}},x:{ticks:{color:"#94a3b8"},grid:{display:false}}}};
+    }
+
+    picker.onchange=render;
+    onAuthStateChanged(auth,async user=>{
+        if(!user)return window.location.replace("login.html");
+        try{
+            const snap=await getDocs(colRef);snap.forEach(item=>rows.push({id:item.id,...item.data()}));
+            settings=getLatestPayrollSettings(rows);periods=listSalaryPeriods(12,new Date(),settings);
+            picker.innerHTML=periods.map(period=>`<option value="${period.key}">${formatSalaryPeriod(period)}</option>`).join("");
+            render();
+        }catch(error){console.error("ANALYTICS LOAD ERROR:",error);document.body.insertAdjacentHTML("afterbegin",'<p class="bg-red-500/20 text-red-300 p-3 text-center">โหลดข้อมูล Analytics ไม่สำเร็จ</p>')}
+    });
 </script>
-</body>
-</html>
+</body></html>

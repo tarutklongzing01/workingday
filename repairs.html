@@ -77,6 +77,7 @@
     import { initializeApp } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-app.js";
     import { getAuth, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-auth.js";
     import { getFirestore, collection, getDocs, doc, getDoc } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore.js";
+    import { getLatestPayrollSettings, getSalaryPeriod, formatSalaryPeriod, isDateInPeriod } from "./salary-service.js";
 
     const firebaseConfig = { apiKey: "AIzaSyARVRI8rgPGRoZis4j8jIbYbe3AOYEq2ck", authDomain: "database55.firebaseapp.com", projectId: "database55" };
     const app = initializeApp(firebaseConfig);
@@ -85,16 +86,6 @@
 
     const workLogsRef = collection(db, "employees", "emp_001", "work_logs");
     const empRef = doc(db, "employees", "emp_001");
-
-    function getCurrentCycleRange() {
-        const now = new Date();
-        let startYear = now.getFullYear();
-        let startMonth = now.getMonth(); 
-        if (now.getDate() < 26) startMonth -= 1;
-        const startDate = new Date(startYear, startMonth, 26, 0, 0, 0);
-        const endDate = new Date(startYear, startMonth + 1, 25, 23, 59, 59);
-        return { startDate, endDate };
-    }
 
     onAuthStateChanged(auth, async user => {
         if (!user) window.location.replace("login.html");
@@ -109,16 +100,12 @@
 
     async function fetchRepairs() {
         const snap = await getDocs(workLogsRef);
-        const { startDate, endDate } = getCurrentCycleRange();
-        const months = ["มกราคม", "กุมภาพันธ์", "มีนาคม", "เมษายน", "พฤษภาคม", "มิถุนายน", "กรกฎาคม", "สิงหาคม", "กันยายน", "ตุลาคม", "พฤศจิกายน", "ธันวาคม"];
-        cycleText.innerText = `ประจำรอบวันที่ ${startDate.getDate()} ${months[startDate.getMonth()]} - ${endDate.getDate()} ${months[endDate.getMonth()]} ${endDate.getFullYear()+543}`;
+        const rows = [];
+        snap.forEach(item => rows.push(item.data()));
+        const period = getSalaryPeriod(new Date(), getLatestPayrollSettings(rows));
+        cycleText.innerText = `ประจำรอบวันที่ ${formatSalaryPeriod(period)}`;
 
-        const data = [];
-        snap.forEach(d => {
-            const r = d.data();
-            const workDate = new Date(r.work_date);
-            if (Number(r.repair_count) > 0 && workDate >= startDate && workDate <= endDate) data.push(r);
-        });
+        const data = rows.filter(row => Number(row.repair_count) > 0 && isDateInPeriod(row.work_date, period));
 
         data.sort((a,b) => new Date(a.work_date) - new Date(b.work_date));
 
