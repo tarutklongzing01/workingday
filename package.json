@@ -2,8 +2,8 @@
   "type": "module",
   "scripts": {
     "start": "node server.mjs",
-    "build": "node validate-project.mjs",
-    "lint": "node --check server.mjs && node --check salary-service.js && node --check validate-project.mjs && node --check salary-service.test.js",
+    "build": "node validate-project.mjs && node build-static.mjs",
+    "lint": "node --check server.mjs && node --check build-static.mjs && node --check salary-service.js && node --check validate-project.mjs && node --check salary-service.test.js",
     "test": "node --test salary-service.test.js"
   },
   "dependencies": {
