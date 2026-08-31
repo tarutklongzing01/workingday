@@ -14,6 +14,8 @@ export const DEFAULT_PAYROLL_SETTINGS = Object.freeze({
     otMultipliers: [1, 1.5, 2, 3],
     defaultOtMultiplier: 1.5,
     repairRoundRate: 50,
+    socialSecurityRate: 0.05,
+    socialSecurityMax: 750,
     specialIncome: 0,
     specialIncomeCycle: "",
     legacyDailyRate: 471
@@ -54,6 +56,8 @@ export function normalizePayrollSettings(raw = {}) {
             ? Number(raw.defaultOtMultiplier ?? raw.default_ot_multiplier)
             : defaults.defaultOtMultiplier,
         repairRoundRate: Math.max(0, numberOr(raw.repairRoundRate ?? raw.repair_round_rate ?? raw.repair_rate, defaults.repairRoundRate)),
+        socialSecurityRate: Math.max(0, numberOr(raw.socialSecurityRate ?? raw.social_security_rate, defaults.socialSecurityRate)),
+        socialSecurityMax: Math.max(0, numberOr(raw.socialSecurityMax ?? raw.social_security_max, defaults.socialSecurityMax)),
         specialIncome: Math.max(0, numberOr(raw.specialIncome ?? raw.special_income ?? raw.extra_income, defaults.specialIncome)),
         specialIncomeCycle: String(raw.specialIncomeCycle ?? raw.special_income_cycle ?? raw.extra_income_cycle ?? ""),
         legacyDailyRate: Math.max(0, numberOr(raw.legacyDailyRate ?? raw.dailyRate ?? raw.base_wage, defaults.legacyDailyRate))
@@ -143,27 +147,35 @@ export function calculateDailyRate(rawSettings = {}) {
 
 export function calculateHourlyRate(rawSettings = {}) {
     const settings = normalizePayrollSettings(rawSettings);
-    return calculateDailyRate(settings) / settings.standardHoursPerDay;
+    return roundMoney(calculateDailyRate(settings) / settings.standardHoursPerDay);
+}
+
+export function roundMoney(value) {
+    return Math.round((numberOr(value, 0) + Number.EPSILON) * 100) / 100;
 }
 
 export function calculateOT(hours, multiplier, rawSettings = {}) {
     const safeHours = Math.max(0, numberOr(hours, 0));
     const safeMultiplier = Math.max(0, numberOr(multiplier, normalizePayrollSettings(rawSettings).defaultOtMultiplier));
-    return calculateHourlyRate(rawSettings) * safeHours * safeMultiplier;
+    return roundMoney(calculateHourlyRate(rawSettings) * safeHours * safeMultiplier);
 }
 
 export function calculateHolidayPay(dayFraction = 1, multiplier, rawSettings = {}) {
     const settings = normalizePayrollSettings(rawSettings);
     const fraction = Math.max(0, numberOr(dayFraction, 1));
     const safeMultiplier = Math.max(0, numberOr(multiplier, settings.holidayMultiplier));
-    // One "แรง" uses the configured wage base (471 baht by default),
-    // independently from the monthly-salary rate used to calculate OT.
-    return settings.legacyDailyRate * fraction * safeMultiplier;
+    return calculateOT(settings.standardHoursPerDay * fraction, safeMultiplier, settings);
 }
 
 export function calculateScheduledHalfDayPay(rawSettings = {}) {
     const settings = normalizePayrollSettings(rawSettings);
-    return settings.legacyDailyRate * settings.halfDayMultiplier;
+    return calculateOT(settings.standardHoursPerDay * settings.halfDayMultiplier, 1, settings);
+}
+
+export function calculateSocialSecurity(rawSettings = {}) {
+    const settings = normalizePayrollSettings(rawSettings);
+    if (settings.employmentType !== "monthly") return 0;
+    return roundMoney(Math.min(settings.monthlySalary * settings.socialSecurityRate, settings.socialSecurityMax));
 }
 
 const fullWorkStatuses = new Set(["เต็มวัน", "ทำงาน", "ทำงานปกติ"]);
@@ -195,6 +207,7 @@ export function calculateAttendanceStats(workLogs = [], rawSettings = {}) {
         if (scheduledHalfStatuses.has(status)) {
             stats.workedDays += settings.halfDayMultiplier;
             stats.scheduledHalfDays += 1;
+            if (settings.employmentType === "monthly") stats.otHours += settings.standardHoursPerDay * settings.halfDayMultiplier;
         }
         if (status === "ลา") stats.leaveDays += 1;
         if (status === "ลาครึ่งวัน") stats.leaveDays += settings.halfDayMultiplier;
@@ -204,6 +217,7 @@ export function calculateAttendanceStats(workLogs = [], rawSettings = {}) {
             const fraction = Math.max(0, numberOr(log.holiday_fraction ?? log.holidayFraction ?? (typeof log.holiday === "number" ? log.holiday : undefined), status.includes("ครึ่งวัน") ? settings.halfDayMultiplier : 1));
             stats.holidayWorkedDays += fraction;
             stats.workedDays += fraction;
+            stats.otHours += settings.standardHoursPerDay * fraction;
         }
         stats.repairRounds += Math.max(0, numberOr(log.repair_count ?? log.repairRounds, 0));
         stats.otHours += Math.max(0, numberOr(log.ot_hours ?? log.otHours, 0));
@@ -214,36 +228,56 @@ export function calculateAttendanceStats(workLogs = [], rawSettings = {}) {
 export function calculateSalarySummary({ workLogs = [], deductions = [], settings: rawSettings = {} } = {}) {
     const settings = normalizePayrollSettings(rawSettings);
     const attendance = calculateAttendanceStats(workLogs, settings);
-    const otByMultiplier = Object.fromEntries(settings.otMultipliers.map(multiplier => [String(multiplier), 0]));
+    const otHoursByMultiplier = Object.fromEntries(settings.otMultipliers.map(multiplier => [String(multiplier), 0]));
+    let scheduledHalfHours = 0;
+    let holidayHours = 0;
     let holidayPay = 0;
 
     workLogs.forEach(log => {
+        const status = statusOf(log);
         const hours = Math.max(0, numberOr(log.ot_hours ?? log.otHours, 0));
         const multiplier = numberOr(log.ot_multiplier ?? log.otMultiplier, settings.defaultOtMultiplier);
         const key = String(multiplier);
-        otByMultiplier[key] = (otByMultiplier[key] ?? 0) + calculateOT(hours, multiplier, settings);
+        otHoursByMultiplier[key] = (otHoursByMultiplier[key] ?? 0) + hours;
+
+        if (settings.employmentType === "monthly" && scheduledHalfStatuses.has(status)) {
+            const halfHours = settings.standardHoursPerDay * settings.halfDayMultiplier;
+            scheduledHalfHours += halfHours;
+            otHoursByMultiplier["1"] = (otHoursByMultiplier["1"] ?? 0) + halfHours;
+        }
 
         if (isHolidayWorkLog(log)) {
             const fraction = log.holiday_fraction ?? log.holidayFraction ?? (typeof log.holiday === "number" ? log.holiday : 1);
-            holidayPay += calculateHolidayPay(fraction, log.holiday_multiplier, settings);
+            const holidayMultiplier = Math.max(0, numberOr(log.holiday_multiplier, settings.holidayMultiplier));
+            const paidHours = settings.standardHoursPerDay * Math.max(0, numberOr(fraction, 1));
+            holidayHours += paidHours;
+            const holidayKey = String(holidayMultiplier);
+            otHoursByMultiplier[holidayKey] = (otHoursByMultiplier[holidayKey] ?? 0) + paidHours;
+            holidayPay = roundMoney(holidayPay + calculateOT(paidHours, holidayMultiplier, settings));
         }
     });
+
+    const otByMultiplier = Object.fromEntries(Object.entries(otHoursByMultiplier).map(([multiplier, hours]) => [
+        multiplier,
+        calculateOT(hours, Number(multiplier), settings)
+    ]));
 
     const baseSalary = settings.employmentType === "monthly"
         ? settings.monthlySalary
         : attendance.workedDays * settings.legacyDailyRate;
-    const scheduledHalfPay = settings.employmentType === "monthly"
-        ? attendance.scheduledHalfDays * calculateScheduledHalfDayPay(settings)
-        : 0;
-    const repairPay = attendance.repairRounds * settings.repairRoundRate;
-    const totalOT = Object.values(otByMultiplier).reduce((sum, value) => sum + value, 0);
-    const totalDeductions = deductions.reduce((sum, item) => sum + Math.max(0, numberOr(item.amount, 0)), 0);
-    const grossIncome = baseSalary + settings.attendanceBonus + scheduledHalfPay + repairPay + totalOT + holidayPay + settings.specialIncome;
+    const scheduledHalfPay = settings.employmentType === "monthly" ? calculateOT(scheduledHalfHours, 1, settings) : 0;
+    const repairPay = roundMoney(attendance.repairRounds * settings.repairRoundRate);
+    const totalOT = roundMoney(Object.values(otByMultiplier).reduce((sum, value) => sum + value, 0));
+    const manualDeductions = roundMoney(deductions.reduce((sum, item) => sum + Math.max(0, numberOr(item.amount, 0)), 0));
+    const socialSecurity = calculateSocialSecurity(settings);
+    const totalDeductions = roundMoney(manualDeductions + socialSecurity);
+    const grossIncome = roundMoney(baseSalary + settings.attendanceBonus + repairPay + totalOT + settings.specialIncome);
 
     return {
         settings, attendance, baseSalary, attendanceBonus: settings.attendanceBonus,
-        scheduledHalfPay, repairPay, otByMultiplier, totalOT, holidayPay, specialIncome: settings.specialIncome,
-        totalDeductions, grossIncome, netIncome: grossIncome - totalDeductions
+        scheduledHalfHours, holidayHours, scheduledHalfPay, repairPay, otHoursByMultiplier, otByMultiplier, totalOT,
+        holidayPay, specialIncome: settings.specialIncome, manualDeductions, socialSecurity,
+        totalDeductions, grossIncome, netIncome: roundMoney(grossIncome - totalDeductions)
     };
 }
 

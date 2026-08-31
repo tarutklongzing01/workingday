@@ -4,6 +4,7 @@ import {
     DEFAULT_PAYROLL_SETTINGS,
     calculateDailyRate,
     calculateHourlyRate,
+    calculateSocialSecurity,
     calculateSalarySummary,
     createSalaryPeriod,
     getSalaryPeriod,
@@ -12,13 +13,15 @@ import {
     settingsForStorage
 } from "./salary-service.js";
 
-test("Case 1: salary plus attendance bonus is 13,900", () => {
+test("Case 1: salary plus attendance bonus deducts 5% social security", () => {
     const summary = calculateSalarySummary({
         settings: { monthlySalary: 13000, attendanceBonus: 900 },
         workLogs: [],
         deductions: []
     });
-    assert.equal(summary.netIncome, 13900);
+    assert.equal(summary.grossIncome, 13900);
+    assert.equal(summary.socialSecurity, 650);
+    assert.equal(summary.netIncome, 13250);
     assert.equal(summary.baseSalary, 13000);
 });
 
@@ -30,6 +33,7 @@ test("Case 2: all income components minus deduction is 15,500", () => {
         monthlyDivisor: 65,
         standardHoursPerDay: 1,
         legacyDailyRate: 200,
+        socialSecurityRate: 0,
         holidayMultiplier: 1,
         specialIncome: 1000
     };
@@ -45,14 +49,15 @@ test("Case 2: all income components minus deduction is 15,500", () => {
         deductions: [{ amount: 400 }]
     });
     assert.equal(summary.repairPay, 500);
-    assert.equal(summary.totalOT, 300);
+    assert.equal(summary.totalOT, 500);
     assert.equal(summary.holidayPay, 200);
     assert.equal(summary.netIncome, 15500);
 });
 
 test("default derived daily and hourly rates use one central formula", () => {
     assert.equal(calculateDailyRate(DEFAULT_PAYROLL_SETTINGS), 13000 / 30);
-    assert.equal(calculateHourlyRate(DEFAULT_PAYROLL_SETTINGS), (13000 / 30) / 8);
+    assert.equal(calculateHourlyRate(DEFAULT_PAYROLL_SETTINGS), 54.17);
+    assert.equal(calculateSocialSecurity(DEFAULT_PAYROLL_SETTINGS), 650);
 });
 
 test("legacy settings migrate without losing legacy values", () => {
@@ -82,19 +87,22 @@ test("salary period is 26 of prior month through 25 of selected month", () => {
     assert.equal(getSalaryPeriod(new Date(2026, 7, 26)).key, "2026-09");
 });
 
-test("scheduled Saturday half day adds 471 divided by 2 without a deduction", () => {
+test("scheduled Saturday adds four hours at the rounded 1x hourly rate", () => {
     const summary = calculateSalarySummary({
         settings: DEFAULT_PAYROLL_SETTINGS,
         workLogs: [{ work_status: "ครึ่งวันตามตาราง" }],
         deductions: []
     });
     assert.equal(summary.baseSalary, 13000);
-    assert.equal(summary.scheduledHalfPay, 235.5);
-    assert.equal(summary.totalDeductions, 0);
-    assert.equal(summary.netIncome, 14135.5);
+    assert.equal(summary.scheduledHalfHours, 4);
+    assert.equal(summary.scheduledHalfPay, 216.68);
+    assert.equal(summary.otHoursByMultiplier["1"], 4);
+    assert.equal(summary.totalOT, 216.68);
+    assert.equal(summary.socialSecurity, 650);
+    assert.equal(summary.netIncome, 13466.68);
 });
 
-test("public holiday pays one 471-baht wage for both current and legacy rows", () => {
+test("public holiday adds eight hours at 1x for both current and legacy rows", () => {
     const current = calculateSalarySummary({
         settings: DEFAULT_PAYROLL_SETTINGS,
         workLogs: [{ entry_type: "work_log", work_status: "นักขัตฤกษ์" }]
@@ -103,8 +111,10 @@ test("public holiday pays one 471-baht wage for both current and legacy rows", (
         settings: DEFAULT_PAYROLL_SETTINGS,
         workLogs: [{ work_status: "นักขัตฤกษ์" }]
     });
-    assert.equal(current.holidayPay, 471);
-    assert.equal(legacy.holidayPay, 471);
+    assert.equal(current.holidayHours, 8);
+    assert.equal(current.holidayPay, 433.36);
+    assert.equal(current.otHoursByMultiplier["1"], 8);
+    assert.equal(legacy.holidayPay, 433.36);
 });
 
 test("26 July through 25 August uses four scheduled half days and three public holidays", () => {
@@ -116,15 +126,36 @@ test("26 July through 25 August uses four scheduled half days and three public h
             { work_status: "เต็มวัน", repair_count: 17 }
         ]
     });
-    assert.equal(summary.scheduledHalfPay, 942);
-    assert.equal(summary.holidayPay, 1413);
+    assert.equal(summary.scheduledHalfPay, 866.72);
+    assert.equal(summary.holidayPay, 1300.08);
+    assert.equal(summary.otHoursByMultiplier["1"], 40);
+    assert.equal(summary.totalOT, 2166.8);
     assert.equal(summary.repairPay, 850);
-    assert.equal(summary.netIncome, 17105);
+    assert.equal(summary.grossIncome, 16916.8);
+    assert.equal(summary.socialSecurity, 650);
+    assert.equal(summary.netIncome, 16266.8);
+});
+
+test("payslip example totals 16,966.80 gross and 16,316.80 net", () => {
+    const summary = calculateSalarySummary({
+        settings: DEFAULT_PAYROLL_SETTINGS,
+        workLogs: [
+            ...Array.from({ length: 4 }, () => ({ work_status: "ครึ่งวันตามตาราง" })),
+            ...Array.from({ length: 3 }, () => ({ entry_type: "work_log", work_status: "ทำงานวันนักขัตฤกษ์" })),
+            { work_status: "ทำงานปกติ", repair_count: 18 }
+        ]
+    });
+    assert.equal(summary.attendance.otHours, 40);
+    assert.equal(summary.otByMultiplier["1"], 2166.8);
+    assert.equal(summary.repairPay, 900);
+    assert.equal(summary.grossIncome, 16966.8);
+    assert.equal(summary.totalDeductions, 650);
+    assert.equal(summary.netIncome, 16316.8);
 });
 
 test("legacy fullDay, halfDay, holiday, repairRounds and otHours fields remain readable", () => {
     const summary = calculateSalarySummary({
-        settings: { monthlySalary: 13000, attendanceBonus: 900 },
+        settings: { monthlySalary: 13000, attendanceBonus: 900, socialSecurityRate: 0 },
         workLogs: [
             { fullDay: 1, repairRounds: 2, otHours: 1, otMultiplier: 1 },
             { halfDay: 1 },
@@ -133,7 +164,7 @@ test("legacy fullDay, halfDay, holiday, repairRounds and otHours fields remain r
     });
     assert.equal(summary.attendance.workedDays, 2);
     assert.equal(summary.attendance.repairRounds, 2);
-    assert.equal(summary.attendance.otHours, 1);
+    assert.equal(summary.attendance.otHours, 9);
     assert.equal(summary.attendance.holidayWorkedDays, 0.5);
     assert.equal(summary.totalDeductions, 0);
 });

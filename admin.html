@@ -25,7 +25,7 @@
                 <label class="text-xs text-slate-400">เบี้ยขยัน (บาท/รอบ)
                     <input type="number" min="0" id="attendanceBonus" class="w-full p-4 mt-1 bg-slate-800 rounded-2xl border border-slate-700">
                 </label>
-                <label class="text-xs text-slate-400">ค่ารอบซ่อม (บาท/รอบ)
+                <label class="text-xs text-slate-400">ค่าเดินทางต่อรอบซ่อม (บาท/รอบ)
                     <input type="number" min="0" id="repairRoundRate" class="w-full p-4 mt-1 bg-slate-800 rounded-2xl border border-slate-700">
                 </label>
                 <label class="text-xs text-slate-400">ตัวหารเงินเดือน
@@ -53,10 +53,16 @@
                         <option value="1">1.0x</option><option value="1.5">1.5x</option><option value="2">2.0x</option><option value="3">3.0x</option>
                     </select>
                 </label>
+                <label class="text-xs text-slate-400">อัตราประกันสังคม (0.05 = 5%)
+                    <input type="number" min="0" step="0.01" id="socialSecurityRate" class="w-full p-4 mt-1 bg-slate-800 rounded-2xl border border-slate-700">
+                </label>
+                <label class="text-xs text-slate-400">ประกันสังคมสูงสุด (บาท)
+                    <input type="number" min="0" step="0.01" id="socialSecurityMax" class="w-full p-4 mt-1 bg-slate-800 rounded-2xl border border-slate-700">
+                </label>
                 <label class="text-xs text-slate-400">เงินพิเศษรอบปัจจุบัน (บาท)
                     <input type="number" min="0" id="specialIncome" class="w-full p-4 mt-1 bg-slate-800 rounded-2xl border border-slate-700">
                 </label>
-                <label class="text-xs text-slate-500 md:col-span-2">ฐานค่าครึ่งวันตามตาราง/ค่าแรงรายวันเดิม (ค่าเริ่มต้น 471 บาท)
+                <label class="text-xs text-slate-500 md:col-span-2">ฐานค่าแรงรายวันเดิม (ใช้เฉพาะโหมดรายวัน)
                     <input type="number" min="0" id="legacyDailyRate" class="w-full p-4 mt-1 bg-slate-800 rounded-2xl border border-slate-700">
                 </label>
             </div>
@@ -75,7 +81,7 @@
     const auth = getAuth(app);
     const db = getFirestore(app);
     const logsRef = collection(db, "employees", "emp_001", "work_logs");
-    const fieldIds = ["employmentType", "monthlySalary", "attendanceBonus", "repairRoundRate", "monthlyDivisor", "standardHoursPerDay", "salaryPeriodStartDay", "salaryPeriodEndDay", "holidayMultiplier", "halfDayMultiplier", "defaultOtMultiplier", "specialIncome", "legacyDailyRate"];
+    const fieldIds = ["employmentType", "monthlySalary", "attendanceBonus", "repairRoundRate", "monthlyDivisor", "standardHoursPerDay", "salaryPeriodStartDay", "salaryPeriodEndDay", "holidayMultiplier", "halfDayMultiplier", "defaultOtMultiplier", "socialSecurityRate", "socialSecurityMax", "specialIncome", "legacyDailyRate"];
     let currentAdmin = null;
     let currentSettings = { ...DEFAULT_PAYROLL_SETTINGS };
     const btnSave = document.getElementById("btnSave");

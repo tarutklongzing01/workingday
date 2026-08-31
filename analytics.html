@@ -20,9 +20,9 @@
         <div class="glass-card p-5 rounded-3xl"><p class="text-xs text-slate-400">เงินเดือนประจำ</p><b class="text-2xl">฿<span id="baseSalary">0</span></b></div>
         <div class="glass-card p-5 rounded-3xl"><p class="text-xs text-slate-400">รายได้เสริม</p><b class="text-2xl text-cyan-400">฿<span id="extraIncome">0</span></b></div>
         <div class="glass-card p-5 rounded-3xl"><p class="text-xs text-slate-400">OT</p><b class="text-2xl text-orange-400">฿<span id="totalOT">0</span></b></div>
-        <div class="glass-card p-5 rounded-3xl"><p class="text-xs text-slate-400">ค่าวันหยุด/นักขัตฤกษ์</p><b class="text-2xl text-purple-400">฿<span id="holidayPay">0</span></b></div>
-        <div class="glass-card p-5 rounded-3xl"><p class="text-xs text-slate-400">ค่าครึ่งวันตามตาราง</p><b class="text-2xl text-yellow-400">฿<span id="scheduledHalfPay">0</span></b></div>
-        <div class="glass-card p-5 rounded-3xl"><p class="text-xs text-slate-400">รอบซ่อม</p><b class="text-2xl">฿<span id="repairPay">0</span></b></div>
+        <div class="glass-card p-5 rounded-3xl"><p class="text-xs text-slate-400">รายได้รวม</p><b class="text-2xl text-purple-400">฿<span id="grossIncome">0</span></b></div>
+        <div class="glass-card p-5 rounded-3xl"><p class="text-xs text-slate-400">ประกันสังคม</p><b class="text-2xl text-red-400">-฿<span id="socialSecurity">0</span></b></div>
+        <div class="glass-card p-5 rounded-3xl"><p class="text-xs text-slate-400">ค่าเดินทาง (รอบซ่อม)</p><b class="text-2xl">฿<span id="repairPay">0</span></b></div>
         <div class="glass-card p-5 rounded-3xl"><p class="text-xs text-slate-400">เบี้ยขยัน</p><b class="text-2xl">฿<span id="attendanceBonus">0</span></b></div>
         <div class="glass-card p-5 rounded-3xl"><p class="text-xs text-slate-400">รายการหัก</p><b class="text-2xl text-red-400">-฿<span id="deductions">0</span></b></div>
         <div class="glass-card p-5 rounded-3xl border-l-4 border-emerald-500"><p class="text-xs text-slate-400">รายได้สุทธิ</p><b class="text-2xl text-emerald-400">฿<span id="netIncome">0</span></b></div>
@@ -57,7 +57,8 @@
     const auth = getAuth(app), db = getFirestore(app), colRef = collection(db,"employees","emp_001","work_logs");
     const picker = document.getElementById("periodPicker");
     let rows = [], settings, periods = [], charts = {};
-    const money = value => Number(value || 0).toLocaleString("th-TH",{maximumFractionDigits:2});
+    const money = value => Number(value || 0).toLocaleString("th-TH",{minimumFractionDigits:2,maximumFractionDigits:2});
+    const quantity = value => Number(value || 0).toLocaleString("th-TH",{maximumFractionDigits:2});
 
     function dataFor(period) {
         const periodSettings = settingsForPeriod(rows, period);
@@ -74,16 +75,19 @@
     function render() {
         const [year,month] = picker.value.split("-").map(Number);
         const summary = dataFor(createSalaryPeriod(year,month-1,settings));
-        const extra = summary.attendanceBonus + summary.scheduledHalfPay + summary.repairPay + summary.totalOT + summary.holidayPay + summary.specialIncome;
-        const values = {
-            baseSalary:summary.baseSalary,extraIncome:extra,totalOT:summary.totalOT,holidayPay:summary.holidayPay,scheduledHalfPay:summary.scheduledHalfPay,repairPay:summary.repairPay,
-            attendanceBonus:summary.attendanceBonus,deductions:summary.totalDeductions,netIncome:summary.netIncome,
+        const extra = summary.grossIncome - summary.baseSalary;
+        const amounts = {
+            baseSalary:summary.baseSalary,extraIncome:extra,totalOT:summary.totalOT,grossIncome:summary.grossIncome,socialSecurity:summary.socialSecurity,repairPay:summary.repairPay,
+            attendanceBonus:summary.attendanceBonus,deductions:summary.totalDeductions,netIncome:summary.netIncome
+        };
+        const quantities = {
             workedDays:summary.attendance.workedDays,leaveDays:summary.attendance.leaveDays,absentDays:summary.attendance.absentDays,
             holidayWorkedDays:summary.attendance.holidayWorkedDays,repairRounds:summary.attendance.repairRounds,otHours:summary.attendance.otHours
         };
-        Object.entries(values).forEach(([id,value])=>document.getElementById(id).textContent=money(value));
+        Object.entries(amounts).forEach(([id,value])=>document.getElementById(id).textContent=money(value));
+        Object.entries(quantities).forEach(([id,value])=>document.getElementById(id).textContent=quantity(value));
 
-        drawChart("compositionChart",{type:"bar",data:{labels:["เงินเดือน","เบี้ยขยัน","ครึ่งวันตามตาราง","รอบซ่อม","OT","วันหยุด","เงินพิเศษ","หัก"],datasets:[{data:[summary.baseSalary,summary.attendanceBonus,summary.scheduledHalfPay,summary.repairPay,summary.totalOT,summary.holidayPay,summary.specialIncome,-summary.totalDeductions],backgroundColor:["#22d3ee","#f59e0b","#facc15","#fb923c","#a78bfa","#e879f9","#34d399","#f87171"]}]},options:chartOptions(false)});
+        drawChart("compositionChart",{type:"bar",data:{labels:["เงินเดือน","เบี้ยขยัน","ค่าเดินทาง","OT","เงินพิเศษ","ประกันสังคม","หักอื่น"],datasets:[{data:[summary.baseSalary,summary.attendanceBonus,summary.repairPay,summary.totalOT,summary.specialIncome,-summary.socialSecurity,-summary.manualDeductions],backgroundColor:["#22d3ee","#f59e0b","#fb923c","#a78bfa","#34d399","#f87171","#ef4444"]}]},options:chartOptions(false)});
         drawChart("attendanceChart",{type:"doughnut",data:{labels:["ทำงาน","ลา","ขาด","ทำงานวันหยุด"],datasets:[{data:[summary.attendance.workedDays,summary.attendance.leaveDays,summary.attendance.absentDays,summary.attendance.holidayWorkedDays],backgroundColor:["#34d399","#facc15","#f87171","#a78bfa"]}]},options:chartOptions(true)});
 
         const history = [...periods].reverse().map(period=>({period,summary:dataFor(period)}));
