@@ -8,6 +8,7 @@ import {
     calculateSalarySummary,
     createSalaryPeriod,
     getSalaryPeriod,
+    getWorkStatusLabel,
     normalizePayrollSettings,
     settingsForPeriod,
     settingsForStorage
@@ -58,6 +59,13 @@ test("default derived daily and hourly rates use one central formula", () => {
     assert.equal(calculateDailyRate(DEFAULT_PAYROLL_SETTINGS), 13000 / 30);
     assert.equal(calculateHourlyRate(DEFAULT_PAYROLL_SETTINGS), 54.17);
     assert.equal(calculateSocialSecurity(DEFAULT_PAYROLL_SETTINGS), 650);
+});
+
+test("legacy work statuses use the current unambiguous display labels", () => {
+    assert.equal(getWorkStatusLabel("เต็มวัน"), "ทำงานปกติ");
+    assert.equal(getWorkStatusLabel("ทำงาน"), "ทำงานปกติ");
+    assert.equal(getWorkStatusLabel("ครึ่งวัน"), "ทำงานครึ่งวันตามตาราง");
+    assert.equal(getWorkStatusLabel("ทำงานวันนักขัตฤกษ์"), "ทำงานวันนักขัตฤกษ์");
 });
 
 test("legacy settings migrate without losing legacy values", () => {

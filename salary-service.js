@@ -182,6 +182,13 @@ const fullWorkStatuses = new Set(["เต็มวัน", "ทำงาน", "�
 const scheduledHalfStatuses = new Set(["ครึ่งวัน", "ครึ่งวันตามตาราง"]);
 const paidHolidayStatuses = new Set(["นักขัตฤกษ์", "ทำงานวันหยุด", "ทำงานวันนักขัตฤกษ์"]);
 
+export function getWorkStatusLabel(rawStatus) {
+    const status = String(rawStatus ?? "");
+    if (fullWorkStatuses.has(status)) return "ทำงานปกติ";
+    if (scheduledHalfStatuses.has(status)) return "ทำงานครึ่งวันตามตาราง";
+    return status;
+}
+
 function statusOf(log) {
     if (log?.work_status) return String(log.work_status);
     if (numberOr(log?.fullDay, 0) > 0) return "เต็มวัน";

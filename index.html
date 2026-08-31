@@ -46,8 +46,9 @@
                     <option value="ครึ่งวันตามตาราง">ทำงานครึ่งวันตามตาราง (เช่น เสาร์ 07:00–11:00)</option>
                     <option value="ลาครึ่งวัน">ลาครึ่งวัน</option><option value="ขาดครึ่งวัน">ขาดครึ่งวัน</option>
                     <option value="ลา">ลา</option><option value="ขาดงาน">ขาดงาน</option>
-                    <option value="วันหยุด">วันหยุด</option><option value="ทำงานวันหยุด">ทำงานวันหยุด</option>
-                    <option value="นักขัตฤกษ์">นักขัตฤกษ์</option><option value="ทำงานวันนักขัตฤกษ์">ทำงานวันนักขัตฤกษ์</option>
+                    <option value="วันหยุด">วันหยุด/นักขัตฤกษ์ (ไม่ได้ทำงาน)</option>
+                    <option value="ทำงานวันหยุด">ทำงานวันหยุด (OT 1x 8 ชม.)</option>
+                    <option value="ทำงานวันนักขัตฤกษ์">ทำงานวันนักขัตฤกษ์ (OT 1x 8 ชม.)</option>
                 </select>
             </label>
             <label class="text-xs text-slate-400">รอบซ่อม<input type="number" min="0" id="repair_count" placeholder="0" class="w-full mt-1 p-3 rounded-xl bg-slate-900/50 border border-slate-700 text-white"></label>
@@ -113,7 +114,7 @@
     import { initializeApp } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-app.js";
     import { getAuth, onAuthStateChanged, signOut } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-auth.js";
     import { getFirestore, collection, addDoc, getDocs, deleteDoc, doc, getDoc } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore.js";
-    import { getLatestPayrollSettings, listSalaryPeriods, createSalaryPeriod, formatSalaryPeriod, isDateInPeriod, settingsForPeriod, calculateSalarySummary, parseWorkDate } from "./salary-service.js";
+    import { getLatestPayrollSettings, listSalaryPeriods, createSalaryPeriod, formatSalaryPeriod, isDateInPeriod, settingsForPeriod, calculateSalarySummary, parseWorkDate, getWorkStatusLabel } from "./salary-service.js";
 
     const firebaseConfig = { apiKey:"AIzaSyARVRI8rgPGRoZis4j8jIbYbe3AOYEq2ck", authDomain:"database55.firebaseapp.com", projectId:"database55" };
     const app = initializeApp(firebaseConfig);
@@ -154,7 +155,7 @@
 
     function statusBadge(status) {
         const colors = status.includes("ขาด") ? "text-red-400 bg-red-500/10" : status.includes("ลา") ? "text-yellow-400 bg-yellow-500/10" : status.includes("หยุด") || status.includes("นักขัต") ? "text-purple-400 bg-purple-500/10" : "text-emerald-400 bg-emerald-500/10";
-        const label = ["ครึ่งวัน", "ครึ่งวันตามตาราง"].includes(status) ? "ทำงานครึ่งวันตามตาราง" : status;
+        const label = getWorkStatusLabel(status);
         return `<span class="px-3 py-1 rounded-full text-[10px] font-bold ${colors}">${escapeHtml(label)}</span>`;
     }
 
