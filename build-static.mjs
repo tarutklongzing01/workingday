@@ -16,7 +16,11 @@ const staticFiles = [
     "analytics.html",
     "mobile.html",
     "repairs.html",
+    "personal-repairs.html",
     "box_check.html",
+    "dolly.html",
+    "leave.html",
+    "employees-data.js",
     "salary-service.js"
 ];
 

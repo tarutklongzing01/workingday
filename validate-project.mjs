@@ -2,7 +2,7 @@ import { readFile } from "node:fs/promises";
 import { existsSync } from "node:fs";
 import vm from "node:vm";
 
-const requiredFiles = ["index.html", "analytics.html", "admin.html", "mobile.html", "repairs.html", "salary-service.js", "server.mjs"];
+const requiredFiles = ["index.html", "analytics.html", "admin.html", "mobile.html", "repairs.html", "personal-repairs.html", "dolly.html", "leave.html", "employees-data.js", "salary-service.js", "server.mjs"];
 for (const file of requiredFiles) {
     if (!existsSync(file)) throw new Error(`Missing required file: ${file}`);
 }

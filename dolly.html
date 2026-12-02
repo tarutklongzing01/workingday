@@ -1,0 +1,326 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>WorkingDay - ระบบเบิกคืนรถเข็น</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Kanit:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        :root { color-scheme: dark; }
+        body { font-family:'Kanit',sans-serif; background:#07111f; color:#e2e8f0; min-height:100vh; }
+        body::before { content:""; position:fixed; inset:0; pointer-events:none; background:radial-gradient(circle at 12% 0%,rgba(6,182,212,.16),transparent 32%),radial-gradient(circle at 92% 12%,rgba(99,102,241,.14),transparent 28%); }
+        .glass { background:rgba(15,23,42,.78); border:1px solid rgba(148,163,184,.15); box-shadow:0 18px 60px rgba(0,0,0,.28); backdrop-filter:blur(18px); }
+        .dolly-card { transition:transform .2s ease,border-color .2s ease,background .2s ease; }
+        .dolly-card:hover { transform:translateY(-2px); }
+        .filter-button.active { color:#07111f; background:#67e8f9; border-color:#67e8f9; }
+        .pulse-dot { box-shadow:0 0 0 0 rgba(52,211,153,.6); animation:pulse 2s infinite; }
+        @keyframes pulse { 70% { box-shadow:0 0 0 8px rgba(52,211,153,0); } 100% { box-shadow:0 0 0 0 rgba(52,211,153,0); } }
+        @keyframes slideIn { from { transform:translateX(110%); opacity:0; } to { transform:translateX(0); opacity:1; } }
+        .toast { animation:slideIn .25s ease-out; }
+        select,input { color-scheme:dark; }
+    </style>
+</head>
+<body>
+<div id="toastContainer" class="fixed right-4 top-4 z-50 flex w-[min(92vw,380px)] flex-col gap-2"></div>
+
+<main class="relative mx-auto max-w-7xl space-y-6 px-4 py-6 md:px-8 md:py-9">
+    <header class="flex flex-col gap-5 lg:flex-row lg:items-center lg:justify-between">
+        <div class="flex items-center gap-4">
+            <div class="grid h-14 w-14 place-items-center rounded-2xl border border-cyan-400/20 bg-cyan-400/10 text-3xl">🛒</div>
+            <div>
+                <p class="text-xs font-semibold uppercase tracking-[.24em] text-cyan-400">Equipment Control</p>
+                <h1 class="text-2xl font-bold text-white md:text-3xl">ระบบเบิก–คืนรถเข็น</h1>
+                <p class="mt-1 text-sm text-slate-400">ตรวจสอบสถานะรถเข็นของบริษัทแบบเรียลไทม์</p>
+            </div>
+        </div>
+        <div class="flex flex-wrap items-center gap-2">
+            <span id="syncStatus" class="rounded-xl border border-slate-700 bg-slate-900/70 px-3 py-2 text-xs text-slate-400">กำลังเชื่อมต่อ...</span>
+            <a href="index.html" class="rounded-xl border border-slate-700 bg-slate-800 px-4 py-2.5 text-sm font-medium transition hover:border-cyan-400/50 hover:text-cyan-300">← กลับหน้าหลัก</a>
+        </div>
+    </header>
+
+    <section class="grid grid-cols-2 gap-3 lg:grid-cols-4">
+        <div class="glass rounded-2xl p-4 md:p-5"><p class="text-xs text-slate-400">รถเข็นทั้งหมด</p><div class="mt-2 flex items-end gap-2"><b id="totalCount" class="text-3xl text-white">9</b><span class="mb-1 text-xs text-slate-500">คัน</span></div></div>
+        <div class="glass rounded-2xl border-emerald-400/20 p-4 md:p-5"><p class="text-xs text-emerald-300">พร้อมใช้งาน</p><div class="mt-2 flex items-end gap-2"><b id="availableCount" class="text-3xl text-emerald-400">9</b><span class="mb-1 text-xs text-slate-500">คัน</span></div></div>
+        <div class="glass rounded-2xl border-orange-400/20 p-4 md:p-5"><p class="text-xs text-orange-300">กำลังถูกเบิก</p><div class="mt-2 flex items-end gap-2"><b id="checkedOutCount" class="text-3xl text-orange-400">0</b><span class="mb-1 text-xs text-slate-500">คัน</span></div></div>
+        <div class="glass rounded-2xl p-4 md:p-5"><p class="text-xs text-slate-400">รายการวันนี้</p><div class="mt-2 flex items-end gap-2"><b id="todayCount" class="text-3xl text-cyan-400">0</b><span class="mb-1 text-xs text-slate-500">ครั้ง</span></div></div>
+    </section>
+
+    <section class="grid gap-6 xl:grid-cols-[330px_1fr]">
+        <aside class="glass h-fit rounded-3xl p-5 xl:sticky xl:top-6">
+            <div class="mb-5 flex items-center justify-between">
+                <div><p class="text-xs font-semibold uppercase tracking-widest text-cyan-400">ทำรายการ</p><h2 class="mt-1 text-xl font-bold text-white">เลือกพนักงาน</h2></div>
+                <span class="rounded-full bg-cyan-400/10 px-2.5 py-1 text-[10px] text-cyan-300">18 คน</span>
+            </div>
+
+            <label for="employeeSelect" class="text-xs text-slate-400">ผู้เบิกหรือผู้คืน</label>
+            <select id="employeeSelect" class="mt-2 w-full rounded-xl border border-slate-700 bg-slate-950/70 px-3 py-3 text-sm text-white outline-none transition focus:border-cyan-400 focus:ring-2 focus:ring-cyan-400/15">
+                <option value="">— เลือกรายชื่อพนักงาน —</option>
+            </select>
+
+            <div id="selectedDollyPanel" class="mt-4 rounded-2xl border border-dashed border-slate-700 bg-slate-950/40 p-4">
+                <p class="text-xs text-slate-500">รถเข็นที่เลือก</p>
+                <p id="selectedDollyText" class="mt-1 font-semibold text-slate-300">ยังไม่ได้เลือกรถเข็น</p>
+            </div>
+
+            <label for="noteInput" class="mt-4 block text-xs text-slate-400">หมายเหตุ <span class="text-slate-600">(ถ้ามี)</span></label>
+            <input id="noteInput" maxlength="120" placeholder="เช่น ใช้งานที่ไลน์ผลิต 2" class="mt-2 w-full rounded-xl border border-slate-700 bg-slate-950/70 px-3 py-3 text-sm text-white outline-none transition placeholder:text-slate-600 focus:border-cyan-400 focus:ring-2 focus:ring-cyan-400/15">
+
+            <button id="checkoutButton" disabled class="mt-4 w-full rounded-xl bg-cyan-400 px-4 py-3 font-bold text-slate-950 transition hover:bg-cyan-300 disabled:cursor-not-allowed disabled:bg-slate-700 disabled:text-slate-500">เบิกรถเข็น</button>
+            <p class="mt-3 text-center text-[11px] leading-relaxed text-slate-500">เลือกรถเข็นที่พร้อมใช้งานจากรายการด้านขวา<br>ระบบจะบันทึกวัน เวลา และชื่อผู้เบิกอัตโนมัติ</p>
+        </aside>
+
+        <div class="space-y-4">
+            <div class="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+                <div>
+                    <h2 class="text-xl font-bold text-white">รถเข็นทั้งหมด</h2>
+                    <p class="text-sm text-slate-500">กดเลือกรถที่ว่าง หรือกดคืนรถที่กำลังใช้งาน</p>
+                </div>
+                <div class="flex rounded-xl border border-slate-700 bg-slate-900/70 p-1">
+                    <button data-filter="all" class="filter-button active flex-1 rounded-lg border border-transparent px-3 py-2 text-xs font-medium text-slate-400">ทั้งหมด</button>
+                    <button data-filter="available" class="filter-button flex-1 rounded-lg border border-transparent px-3 py-2 text-xs font-medium text-slate-400">พร้อมใช้</button>
+                    <button data-filter="checked_out" class="filter-button flex-1 rounded-lg border border-transparent px-3 py-2 text-xs font-medium text-slate-400">ถูกเบิก</button>
+                </div>
+            </div>
+            <div id="dollyGrid" class="grid gap-3 sm:grid-cols-2 lg:grid-cols-3"></div>
+        </div>
+    </section>
+
+    <section class="glass overflow-hidden rounded-3xl">
+        <div class="flex flex-col gap-3 border-b border-slate-800 p-5 sm:flex-row sm:items-center sm:justify-between">
+            <div><p class="text-xs font-semibold uppercase tracking-widest text-cyan-400">Activity Log</p><h2 class="mt-1 text-xl font-bold text-white">ประวัติการเบิก–คืนล่าสุด</h2></div>
+            <input id="historySearch" placeholder="ค้นหารถเข็นหรือพนักงาน..." class="w-full rounded-xl border border-slate-700 bg-slate-950/60 px-3 py-2.5 text-sm outline-none placeholder:text-slate-600 focus:border-cyan-400 sm:w-72">
+        </div>
+        <div class="overflow-x-auto">
+            <table class="w-full min-w-[720px] text-left text-sm">
+                <thead class="bg-slate-950/45 text-[11px] uppercase tracking-wider text-slate-500"><tr><th class="px-5 py-3">วัน–เวลา</th><th class="px-5 py-3">รถเข็น</th><th class="px-5 py-3">รายการ</th><th class="px-5 py-3">พนักงาน</th><th class="px-5 py-3">หมายเหตุ</th></tr></thead>
+                <tbody id="historyBody" class="divide-y divide-slate-800/70"></tbody>
+            </table>
+        </div>
+    </section>
+</main>
+
+<script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-app.js";
+    import { getAuth, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-auth.js";
+    import { getFirestore, collection, doc, getDocs, query, orderBy, limit, runTransaction, serverTimestamp } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore.js";
+    import { RIDER_EMPLOYEES as EMPLOYEES } from "./employees-data.js";
+
+    const firebaseConfig = { apiKey:"AIzaSyARVRI8rgPGRoZis4j8jIbYbe3AOYEq2ck", authDomain:"database55.firebaseapp.com", projectId:"database55" };
+    const app = initializeApp(firebaseConfig);
+    const auth = getAuth(app);
+    const db = getFirestore(app);
+    const dolliesRef = collection(db,"employees","emp_001","dollies");
+    const logsRef = collection(db,"employees","emp_001","dolly_logs");
+
+    const DOLLY_IDS = ["DOLLY1-000083","DOLLY1-000084","DOLLY1-000085","DOLLY1-000086","DOLLY1-000087","DOLLY1-000088","DOLLY1-000089","DOLLY1-000090","DOLLY1-000091"];
+    let dollies = DOLLY_IDS.map(id => ({ id, status:"available" }));
+    let logs = [];
+    let selectedDollyId = "";
+    let activeFilter = "all";
+    let busy = false;
+
+    const escapeHtml = value => String(value ?? "").replace(/[&<>"']/g, character => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#039;"}[character]));
+    const employeeSelect = document.getElementById("employeeSelect");
+    employeeSelect.innerHTML += EMPLOYEES.map(name => `<option value="${escapeHtml(name)}">${escapeHtml(name)}</option>`).join("");
+
+    function showToast(message, type = "success") {
+        const toast = document.createElement("div");
+        const colors = type === "error" ? "border-red-400/40 text-red-200" : "border-emerald-400/40 text-emerald-200";
+        toast.className = `toast glass rounded-2xl border px-4 py-3 text-sm ${colors}`;
+        toast.textContent = message;
+        document.getElementById("toastContainer").appendChild(toast);
+        setTimeout(() => toast.remove(), 3400);
+    }
+
+    function timestampDate(value) {
+        if (!value) return null;
+        if (typeof value.toDate === "function") return value.toDate();
+        const parsed = new Date(value);
+        return Number.isNaN(parsed.getTime()) ? null : parsed;
+    }
+
+    function formatDateTime(value) {
+        const date = timestampDate(value);
+        return date ? date.toLocaleString("th-TH", { dateStyle:"medium", timeStyle:"short" }) : "รอสักครู่";
+    }
+
+    function elapsedText(value) {
+        const date = timestampDate(value);
+        if (!date) return "เพิ่งเบิก";
+        const minutes = Math.max(0, Math.floor((Date.now() - date.getTime()) / 60000));
+        if (minutes < 1) return "เพิ่งเบิก";
+        if (minutes < 60) return `${minutes} นาที`;
+        const hours = Math.floor(minutes / 60);
+        if (hours < 24) return `${hours} ชม. ${minutes % 60} นาที`;
+        return `${Math.floor(hours / 24)} วัน ${hours % 24} ชม.`;
+    }
+
+    function updateStats() {
+        const available = dollies.filter(item => item.status !== "checked_out").length;
+        const today = new Date();
+        const todayTotal = logs.filter(item => {
+            const date = timestampDate(item.created_at);
+            return date && date.toDateString() === today.toDateString();
+        }).length;
+        document.getElementById("totalCount").textContent = dollies.length;
+        document.getElementById("availableCount").textContent = available;
+        document.getElementById("checkedOutCount").textContent = dollies.length - available;
+        document.getElementById("todayCount").textContent = todayTotal;
+    }
+
+    function renderDollies() {
+        const visible = dollies.filter(item => activeFilter === "all" || (activeFilter === "available" ? item.status !== "checked_out" : item.status === "checked_out"));
+        document.getElementById("dollyGrid").innerHTML = visible.map(item => {
+            const isOut = item.status === "checked_out";
+            const selected = selectedDollyId === item.id;
+            const border = selected ? "border-cyan-300 ring-2 ring-cyan-300/15" : isOut ? "border-orange-400/25" : "border-emerald-400/20";
+            return `<article class="dolly-card glass rounded-2xl border ${border} p-4">
+                <div class="flex items-start justify-between gap-3">
+                    <div class="flex items-center gap-3"><span class="grid h-10 w-10 place-items-center rounded-xl ${isOut ? "bg-orange-400/10" : "bg-emerald-400/10"}">🛒</span><div><h3 class="font-semibold text-white">${item.id}</h3><p class="mt-0.5 flex items-center gap-1.5 text-[11px] ${isOut ? "text-orange-300" : "text-emerald-300"}"><span class="h-1.5 w-1.5 rounded-full ${isOut ? "bg-orange-400" : "pulse-dot bg-emerald-400"}"></span>${isOut ? "กำลังใช้งาน" : "พร้อมใช้งาน"}</p></div></div>
+                </div>
+                ${isOut ? `<div class="mt-4 rounded-xl bg-slate-950/45 p-3 text-xs"><p class="text-slate-500">ผู้เบิก</p><p class="mt-1 truncate font-medium text-slate-200" title="${escapeHtml(item.borrower || "-")}">${escapeHtml(item.borrower || "-")}</p><p class="mt-2 text-slate-500">ใช้งานมาแล้ว <span class="text-orange-300">${elapsedText(item.checked_out_at)}</span></p></div>
+                <button data-return="${item.id}" class="mt-3 w-full rounded-xl border border-orange-400/30 bg-orange-400/10 py-2.5 text-sm font-semibold text-orange-300 transition hover:bg-orange-400/20">คืนรถเข็น</button>`
+                : `<button data-select="${item.id}" class="mt-4 w-full rounded-xl ${selected ? "bg-cyan-400 text-slate-950" : "border border-slate-700 bg-slate-900/60 text-slate-300 hover:border-cyan-400/40 hover:text-cyan-300"} py-2.5 text-sm font-semibold transition">${selected ? "✓ เลือกแล้ว" : "เลือกรถเข็น"}</button>`}
+            </article>`;
+        }).join("") || '<div class="col-span-full rounded-2xl border border-dashed border-slate-700 py-12 text-center text-sm text-slate-500">ไม่พบรถเข็นในสถานะนี้</div>';
+
+        document.querySelectorAll("[data-select]").forEach(button => button.addEventListener("click", () => selectDolly(button.dataset.select)));
+        document.querySelectorAll("[data-return]").forEach(button => button.addEventListener("click", () => returnDolly(button.dataset.return)));
+        updateStats();
+    }
+
+    function renderHistory() {
+        const term = document.getElementById("historySearch").value.trim().toLowerCase();
+        const filtered = logs.filter(item => [item.dolly_id,item.employee,item.note].some(value => String(value || "").toLowerCase().includes(term)));
+        document.getElementById("historyBody").innerHTML = filtered.map(item => {
+            const checkout = item.action === "checkout";
+            return `<tr class="transition hover:bg-slate-800/25"><td class="whitespace-nowrap px-5 py-4 text-slate-400">${formatDateTime(item.created_at)}</td><td class="px-5 py-4 font-semibold text-white">${escapeHtml(item.dolly_id)}</td><td class="px-5 py-4"><span class="rounded-full px-2.5 py-1 text-[11px] font-semibold ${checkout ? "bg-orange-400/10 text-orange-300" : "bg-emerald-400/10 text-emerald-300"}">${checkout ? "เบิกออก" : "คืนแล้ว"}</span></td><td class="px-5 py-4 text-slate-300">${escapeHtml(item.employee || "-")}</td><td class="max-w-[240px] truncate px-5 py-4 text-slate-500" title="${escapeHtml(item.note || "")}">${escapeHtml(item.note || "-")}</td></tr>`;
+        }).join("") || '<tr><td colspan="5" class="px-5 py-12 text-center text-slate-500">ยังไม่มีประวัติการทำรายการ</td></tr>';
+    }
+
+    function selectDolly(id) {
+        selectedDollyId = selectedDollyId === id ? "" : id;
+        document.getElementById("selectedDollyText").textContent = selectedDollyId || "ยังไม่ได้เลือกรถเข็น";
+        document.getElementById("selectedDollyText").className = selectedDollyId ? "mt-1 font-semibold text-cyan-300" : "mt-1 font-semibold text-slate-300";
+        updateCheckoutButton();
+        renderDollies();
+    }
+
+    function updateCheckoutButton() {
+        document.getElementById("checkoutButton").disabled = busy || !selectedDollyId || !employeeSelect.value;
+    }
+
+    async function loadData() {
+        document.getElementById("syncStatus").textContent = "กำลังอัปเดตข้อมูล...";
+        const [dollySnapshot, logSnapshot] = await Promise.all([
+            getDocs(dolliesRef),
+            getDocs(query(logsRef, orderBy("created_at","desc"), limit(100)))
+        ]);
+        const stored = new Map();
+        dollySnapshot.forEach(item => stored.set(item.id, item.data()));
+        dollies = DOLLY_IDS.map(id => ({ id, status:"available", ...(stored.get(id) || {}) }));
+        logs = [];
+        logSnapshot.forEach(item => logs.push({ id:item.id, ...item.data() }));
+        renderDollies();
+        renderHistory();
+        document.getElementById("syncStatus").innerHTML = '<span class="mr-1.5 inline-block h-1.5 w-1.5 rounded-full bg-emerald-400"></span>ข้อมูลล่าสุด';
+    }
+
+    async function checkoutDolly() {
+        const employee = employeeSelect.value;
+        const dollyId = selectedDollyId;
+        if (!employee || !dollyId || busy) return;
+        busy = true;
+        updateCheckoutButton();
+        const button = document.getElementById("checkoutButton");
+        button.textContent = "กำลังบันทึก...";
+        try {
+            const dollyDocument = doc(dolliesRef, dollyId);
+            const logDocument = doc(logsRef);
+            const note = document.getElementById("noteInput").value.trim();
+            await runTransaction(db, async transaction => {
+                const current = await transaction.get(dollyDocument);
+                if (current.exists() && current.data().status === "checked_out") throw new Error("ALREADY_CHECKED_OUT");
+                transaction.set(dollyDocument, { id:dollyId, status:"checked_out", borrower:employee, note, checked_out_at:serverTimestamp(), updated_at:serverTimestamp() }, { merge:true });
+                transaction.set(logDocument, { dolly_id:dollyId, action:"checkout", employee, note, created_at:serverTimestamp() });
+            });
+            selectedDollyId = "";
+            document.getElementById("selectedDollyText").textContent = "ยังไม่ได้เลือกรถเข็น";
+            document.getElementById("selectedDollyText").className = "mt-1 font-semibold text-slate-300";
+            document.getElementById("noteInput").value = "";
+            showToast(`เบิก ${dollyId} เรียบร้อยแล้ว`);
+            await loadData();
+        } catch (error) {
+            console.error("CHECKOUT ERROR:", error);
+            showToast(error.message === "ALREADY_CHECKED_OUT" ? "รถเข็นคันนี้มีผู้เบิกไปแล้ว กรุณาเลือกคันอื่น" : "บันทึกการเบิกไม่สำเร็จ กรุณาตรวจสิทธิ์ Firestore", "error");
+            await loadData().catch(() => {});
+        } finally {
+            busy = false;
+            button.textContent = "เบิกรถเข็น";
+            updateCheckoutButton();
+        }
+    }
+
+    async function returnDolly(dollyId) {
+        const employee = employeeSelect.value;
+        if (!employee) {
+            employeeSelect.focus();
+            return showToast("กรุณาเลือกชื่อพนักงานผู้คืนก่อน", "error");
+        }
+        if (busy || !confirm(`ยืนยันการคืนรถเข็น ${dollyId}?`)) return;
+        busy = true;
+        updateCheckoutButton();
+        try {
+            const dollyDocument = doc(dolliesRef, dollyId);
+            const logDocument = doc(logsRef);
+            const note = document.getElementById("noteInput").value.trim();
+            await runTransaction(db, async transaction => {
+                const current = await transaction.get(dollyDocument);
+                if (!current.exists() || current.data().status !== "checked_out") throw new Error("ALREADY_RETURNED");
+                transaction.set(dollyDocument, { status:"available", borrower:"", note:"", checked_out_at:null, returned_by:employee, returned_at:serverTimestamp(), updated_at:serverTimestamp() }, { merge:true });
+                transaction.set(logDocument, { dolly_id:dollyId, action:"return", employee, note, created_at:serverTimestamp() });
+            });
+            document.getElementById("noteInput").value = "";
+            showToast(`คืน ${dollyId} เรียบร้อยแล้ว`);
+            await loadData();
+        } catch (error) {
+            console.error("RETURN ERROR:", error);
+            showToast(error.message === "ALREADY_RETURNED" ? "รถเข็นคันนี้ถูกคืนแล้ว" : "บันทึกการคืนไม่สำเร็จ กรุณาตรวจสิทธิ์ Firestore", "error");
+            await loadData().catch(() => {});
+        } finally {
+            busy = false;
+            updateCheckoutButton();
+        }
+    }
+
+    document.getElementById("checkoutButton").addEventListener("click", checkoutDolly);
+    employeeSelect.addEventListener("change", updateCheckoutButton);
+    document.getElementById("historySearch").addEventListener("input", renderHistory);
+    document.querySelectorAll("[data-filter]").forEach(button => button.addEventListener("click", () => {
+        activeFilter = button.dataset.filter;
+        document.querySelectorAll("[data-filter]").forEach(item => item.classList.toggle("active", item === button));
+        renderDollies();
+    }));
+
+    onAuthStateChanged(auth, async user => {
+        if (!user && !["127.0.0.1","localhost"].includes(window.location.hostname)) return window.location.replace("login.html");
+        if (!user) {
+            document.getElementById("syncStatus").innerHTML = '<span class="mr-1.5 inline-block h-1.5 w-1.5 rounded-full bg-amber-400"></span>โหมดตัวอย่างในเครื่อง';
+            renderDollies();
+            renderHistory();
+            return;
+        }
+        try { await loadData(); }
+        catch (error) {
+            console.error("LOAD DOLLY DATA ERROR:", error);
+            document.getElementById("syncStatus").textContent = "เชื่อมต่อไม่สำเร็จ";
+            renderDollies();
+            renderHistory();
+            showToast("โหลดข้อมูลรถเข็นไม่สำเร็จ กรุณาตรวจสิทธิ์ Firestore", "error");
+        }
+    });
+</script>
+</body>
+</html>

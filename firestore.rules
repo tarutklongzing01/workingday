@@ -1,0 +1,71 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    function signedIn() {
+      return request.auth != null;
+    }
+
+    function isAdminFromMembers() {
+      return signedIn()
+        && exists(/databases/$(database)/documents/members/$(request.auth.uid))
+        && get(/databases/$(database)/documents/members/$(request.auth.uid)).data.role == "admin";
+    }
+
+    function isAdminFromAdmins() {
+      return signedIn()
+        && exists(/databases/$(database)/documents/admins/$(request.auth.uid))
+        && get(/databases/$(database)/documents/admins/$(request.auth.uid)).data.role == "admin"
+        && get(/databases/$(database)/documents/admins/$(request.auth.uid)).data.active == true;
+    }
+
+    function isAdmin() {
+      return isAdminFromMembers() || isAdminFromAdmins();
+    }
+
+    match /employees/{empId} {
+      allow read: if signedIn();
+    }
+
+    match /employees/{empId}/work_logs/{logId} {
+      allow read, write: if signedIn();
+    }
+
+    match /employees/{empId}/box_logs/{logId} {
+      allow read, write: if signedIn();
+    }
+
+    match /employees/{empId}/dollies/{dollyId} {
+      allow read: if signedIn();
+      allow create, update: if signedIn();
+      allow delete: if isAdmin();
+    }
+
+    match /employees/{empId}/dolly_logs/{logId} {
+      allow read, create: if signedIn();
+      allow update, delete: if isAdmin();
+    }
+
+    match /employees/{empId}/leave_requests/{leaveId} {
+      allow read, create, update: if signedIn();
+      allow delete: if isAdmin();
+    }
+
+    match /equipment/{docId} {
+      allow read, write: if signedIn();
+    }
+
+    match /members/{userId} {
+      allow create: if signedIn() && (request.auth.uid == userId || isAdmin());
+      allow read: if signedIn();
+      allow update: if signedIn() && (request.auth.uid == userId || isAdmin());
+      allow delete: if isAdmin();
+    }
+
+    match /admins/{userId} {
+      allow read: if signedIn() && (request.auth.uid == userId || isAdmin());
+      allow create, update, delete: if isAdmin();
+    }
+  }
+}

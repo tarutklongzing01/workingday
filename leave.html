@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>WorkingDay - ระบบลางานไรเดอร์</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Kanit:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        :root{color-scheme:dark}body{font-family:'Kanit',sans-serif;background:#07111f;color:#e2e8f0;min-height:100vh}body::before{content:"";position:fixed;inset:0;pointer-events:none;background:radial-gradient(circle at 10% 0%,rgba(168,85,247,.16),transparent 30%),radial-gradient(circle at 90% 8%,rgba(14,165,233,.12),transparent 27%)}
+        .glass{background:rgba(15,23,42,.8);border:1px solid rgba(148,163,184,.15);box-shadow:0 18px 60px rgba(0,0,0,.28);backdrop-filter:blur(18px)}
+        input,select,textarea{color-scheme:dark}.stat-card{transition:transform .2s ease,border-color .2s ease}.stat-card:hover{transform:translateY(-2px);border-color:rgba(192,132,252,.35)}
+        @keyframes slideIn{from{transform:translateX(110%);opacity:0}to{transform:translateX(0);opacity:1}}.toast{animation:slideIn .25s ease-out}
+    </style>
+</head>
+<body>
+<div id="toastContainer" class="fixed right-4 top-4 z-50 flex w-[min(92vw,380px)] flex-col gap-2"></div>
+<main class="relative mx-auto max-w-7xl space-y-6 px-4 py-6 md:px-8 md:py-9">
+    <header class="flex flex-col gap-5 lg:flex-row lg:items-center lg:justify-between">
+        <div class="flex items-center gap-4">
+            <div class="grid h-14 w-14 place-items-center rounded-2xl border border-purple-400/20 bg-purple-400/10 text-3xl">📅</div>
+            <div><p class="text-xs font-semibold uppercase tracking-[.24em] text-purple-400">Rider Leave</p><h1 class="text-2xl font-bold text-white md:text-3xl">ระบบลางานไรเดอร์</h1><p class="mt-1 text-sm text-slate-400">บันทึกวันลาและติดตามกำลังคนในแต่ละวัน</p></div>
+        </div>
+        <div class="flex flex-wrap items-center gap-2"><span id="syncStatus" class="rounded-xl border border-slate-700 bg-slate-900/70 px-3 py-2 text-xs text-slate-400">กำลังเชื่อมต่อ...</span><a href="index.html" class="rounded-xl border border-slate-700 bg-slate-800 px-4 py-2.5 text-sm font-medium transition hover:border-purple-400/50 hover:text-purple-300">← กลับ Dashboard</a></div>
+    </header>
+
+    <section class="grid grid-cols-2 gap-3 lg:grid-cols-4">
+        <div class="stat-card glass rounded-2xl p-4 md:p-5"><p class="text-xs text-slate-400">ลาวันนี้</p><div class="mt-2 flex items-end gap-2"><b id="todayPeople" class="text-3xl text-rose-400">0</b><span class="mb-1 text-xs text-slate-500">คน</span></div></div>
+        <div class="stat-card glass rounded-2xl p-4 md:p-5"><p class="text-xs text-slate-400">รายการเดือนนี้</p><div class="mt-2 flex items-end gap-2"><b id="monthRequests" class="text-3xl text-purple-400">0</b><span class="mb-1 text-xs text-slate-500">รายการ</span></div></div>
+        <div class="stat-card glass rounded-2xl p-4 md:p-5"><p class="text-xs text-slate-400">วันลารวมเดือนนี้</p><div class="mt-2 flex items-end gap-2"><b id="monthDays" class="text-3xl text-cyan-400">0</b><span class="mb-1 text-xs text-slate-500">วัน</span></div></div>
+        <div class="stat-card glass rounded-2xl p-4 md:p-5"><p class="text-xs text-slate-400">ประเภทลาสูงสุด</p><div class="mt-2"><b id="topType" class="text-xl text-amber-300">—</b><p id="topTypeCount" class="mt-1 text-[11px] text-slate-500">ยังไม่มีข้อมูล</p></div></div>
+    </section>
+
+    <section class="grid gap-6 lg:grid-cols-[390px_1fr]">
+        <aside class="glass min-w-0 h-fit rounded-3xl p-5 lg:sticky lg:top-6">
+            <p class="text-xs font-semibold uppercase tracking-widest text-purple-400">New Leave</p><h2 class="mt-1 text-xl font-bold text-white">บันทึกการลา</h2>
+            <div class="mt-5 space-y-4">
+                <label class="block text-xs text-slate-400">ชื่อไรเดอร์<select id="employee" class="mt-1.5 w-full rounded-xl border border-slate-700 bg-slate-950/70 px-3 py-3 text-sm outline-none focus:border-purple-400"><option value="">— เลือกรายชื่อพนักงาน —</option></select></label>
+                <label class="block text-xs text-slate-400">ประเภทการลา<select id="leaveType" class="mt-1.5 w-full rounded-xl border border-slate-700 bg-slate-950/70 px-3 py-3 text-sm outline-none focus:border-purple-400"><option value="ลาป่วย">🤒 ลาป่วย</option><option value="ลากิจ">📝 ลากิจ</option><option value="ลาพักร้อน">🏖️ ลาพักร้อน</option><option value="ลาอื่นๆ">📌 ลาอื่นๆ</option></select></label>
+                <div class="grid grid-cols-1 gap-3 sm:grid-cols-2"><label class="block min-w-0 text-xs text-slate-400">วันเริ่มลา<input id="startDate" type="date" class="mt-1.5 w-full min-w-0 rounded-xl border border-slate-700 bg-slate-950/70 px-3 py-3 text-sm outline-none focus:border-purple-400"></label><label class="block min-w-0 text-xs text-slate-400">วันสิ้นสุด<input id="endDate" type="date" class="mt-1.5 w-full min-w-0 rounded-xl border border-slate-700 bg-slate-950/70 px-3 py-3 text-sm outline-none focus:border-purple-400"></label></div>
+                <label class="block text-xs text-slate-400">ระยะเวลา<select id="durationType" class="mt-1.5 w-full rounded-xl border border-slate-700 bg-slate-950/70 px-3 py-3 text-sm outline-none focus:border-purple-400"><option value="full">เต็มวัน</option><option value="half_morning">ครึ่งวันเช้า</option><option value="half_afternoon">ครึ่งวันบ่าย</option></select></label>
+                <label class="block text-xs text-slate-400">เหตุผล / หมายเหตุ<textarea id="reason" maxlength="250" rows="3" placeholder="ระบุเหตุผลเพิ่มเติม..." class="mt-1.5 w-full resize-none rounded-xl border border-slate-700 bg-slate-950/70 px-3 py-3 text-sm outline-none placeholder:text-slate-600 focus:border-purple-400"></textarea></label>
+                <div id="leaveSummary" class="rounded-xl border border-purple-400/15 bg-purple-400/5 px-3 py-2.5 text-xs text-slate-400">เลือกวันที่เพื่อดูจำนวนวันลา</div>
+                <button id="saveButton" class="w-full rounded-xl bg-purple-400 px-4 py-3 font-bold text-slate-950 transition hover:bg-purple-300 disabled:cursor-not-allowed disabled:bg-slate-700 disabled:text-slate-500">บันทึกการลา</button>
+            </div>
+        </aside>
+
+        <div class="min-w-0 space-y-5">
+            <section class="glass rounded-3xl p-5">
+                <div class="flex items-center justify-between gap-3"><div><p class="text-xs font-semibold uppercase tracking-widest text-rose-400">Today</p><h2 class="mt-1 text-xl font-bold text-white">ไรเดอร์ที่ลาวันนี้</h2></div><span id="todayBadge" class="rounded-full bg-rose-400/10 px-3 py-1.5 text-xs font-semibold text-rose-300">0 คน</span></div>
+                <div id="todayList" class="mt-4 grid gap-3 sm:grid-cols-2"></div>
+            </section>
+            <section class="glass overflow-hidden rounded-3xl">
+                <div class="flex flex-col gap-3 border-b border-slate-800 p-5 sm:flex-row sm:items-center sm:justify-between"><div><p class="text-xs font-semibold uppercase tracking-widest text-purple-400">Leave History</p><h2 class="mt-1 text-xl font-bold text-white">ประวัติการลา</h2></div><div class="flex w-full min-w-0 flex-col gap-2 sm:w-auto sm:flex-row"><select id="monthFilter" class="min-w-0 rounded-xl border border-slate-700 bg-slate-950/60 px-3 py-2.5 text-sm outline-none focus:border-purple-400"></select><input id="historySearch" placeholder="ค้นหาชื่อพนักงาน..." class="min-w-0 rounded-xl border border-slate-700 bg-slate-950/60 px-3 py-2.5 text-sm outline-none placeholder:text-slate-600 focus:border-purple-400"></div></div>
+                <div class="overflow-x-auto"><table class="w-full min-w-[820px] text-left text-sm"><thead class="bg-slate-950/45 text-[11px] uppercase tracking-wider text-slate-500"><tr><th class="px-5 py-3">ไรเดอร์</th><th class="px-5 py-3">ประเภท</th><th class="px-5 py-3">ช่วงวันที่</th><th class="px-5 py-3">จำนวน</th><th class="px-5 py-3">หมายเหตุ</th><th class="px-5 py-3">สถานะ</th><th class="px-5 py-3"></th></tr></thead><tbody id="historyBody" class="divide-y divide-slate-800/70"></tbody></table></div>
+            </section>
+        </div>
+    </section>
+</main>
+
+<script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-app.js";
+    import { getAuth, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-auth.js";
+    import { getFirestore, collection, doc, addDoc, getDocs, updateDoc, serverTimestamp } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore.js";
+    import { RIDER_EMPLOYEES } from "./employees-data.js";
+
+    const firebaseConfig={apiKey:"AIzaSyARVRI8rgPGRoZis4j8jIbYbe3AOYEq2ck",authDomain:"database55.firebaseapp.com",projectId:"database55"};
+    const app=initializeApp(firebaseConfig),auth=getAuth(app),db=getFirestore(app);
+    const leaveRef=collection(db,"employees","emp_001","leave_requests");
+    let leaveRows=[];
+    const typeColors={"ลาป่วย":"bg-rose-400/10 text-rose-300","ลากิจ":"bg-amber-400/10 text-amber-300","ลาพักร้อน":"bg-cyan-400/10 text-cyan-300","ลาอื่นๆ":"bg-purple-400/10 text-purple-300"};
+    const escapeHtml=value=>String(value??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#039;"}[c]));
+    const pad=value=>String(value).padStart(2,"0");
+    const localDateKey=(date=new Date())=>`${date.getFullYear()}-${pad(date.getMonth()+1)}-${pad(date.getDate())}`;
+    const parseDate=value=>{const [y,m,d]=String(value).split("-").map(Number);return new Date(y,m-1,d)};
+    const formatDate=value=>value?parseDate(value).toLocaleDateString("th-TH",{day:"numeric",month:"short",year:"2-digit"}):"-";
+    const activeRows=()=>leaveRows.filter(row=>row.status!=="cancelled");
+    const inclusiveDays=(start,end)=>Math.floor((parseDate(end)-parseDate(start))/86400000)+1;
+    const rowDays=row=>row.duration_type?.startsWith("half")?0.5:inclusiveDays(row.start_date,row.end_date);
+    const overlaps=(row,start,end)=>row.start_date<=end&&row.end_date>=start;
+
+    document.getElementById("employee").innerHTML+=RIDER_EMPLOYEES.map(name=>`<option value="${escapeHtml(name)}">${escapeHtml(name)}</option>`).join("");
+    function showToast(message,type="success"){const el=document.createElement("div");el.className=`toast glass rounded-2xl border px-4 py-3 text-sm ${type==="error"?"border-red-400/40 text-red-200":"border-emerald-400/40 text-emerald-200"}`;el.textContent=message;document.getElementById("toastContainer").appendChild(el);setTimeout(()=>el.remove(),3400)}
+    function monthBounds(key){const [year,month]=key.split("-").map(Number);return{start:`${key}-01`,end:localDateKey(new Date(year,month,0))}}
+    function overlapDays(row,start,end){const from=row.start_date>start?row.start_date:start,to=row.end_date<end?row.end_date:end;if(from>to)return 0;return row.duration_type?.startsWith("half")?0.5:inclusiveDays(from,to)}
+    function setupMonthFilter(){const select=document.getElementById("monthFilter"),current=select.value||localDateKey().slice(0,7);select.innerHTML=Array.from({length:12},(_,index)=>{const date=new Date();date.setDate(1);date.setMonth(date.getMonth()-index);const key=`${date.getFullYear()}-${pad(date.getMonth()+1)}`;return`<option value="${key}" ${key===current?"selected":""}>${date.toLocaleDateString("th-TH",{month:"long",year:"numeric"})}</option>`}).join("")}
+    function render(){const today=localDateKey(),todayRows=activeRows().filter(row=>row.start_date<=today&&row.end_date>=today);const monthKey=document.getElementById("monthFilter").value||today.slice(0,7),bounds=monthBounds(monthKey),monthRows=activeRows().filter(row=>overlaps(row,bounds.start,bounds.end));const totalDays=monthRows.reduce((sum,row)=>sum+overlapDays(row,bounds.start,bounds.end),0);const counts={};monthRows.forEach(row=>counts[row.leave_type]=(counts[row.leave_type]||0)+1);const top=Object.entries(counts).sort((a,b)=>b[1]-a[1])[0];
+        document.getElementById("todayPeople").textContent=new Set(todayRows.map(row=>row.employee)).size;document.getElementById("monthRequests").textContent=monthRows.length;document.getElementById("monthDays").textContent=totalDays.toLocaleString("th-TH",{maximumFractionDigits:1});document.getElementById("topType").textContent=top?.[0]||"—";document.getElementById("topTypeCount").textContent=top?`${top[1]} รายการในเดือนนี้`:"ยังไม่มีข้อมูล";document.getElementById("todayBadge").textContent=`${new Set(todayRows.map(row=>row.employee)).size} คน`;
+        document.getElementById("todayList").innerHTML=todayRows.map(row=>`<div class="rounded-2xl border border-rose-400/15 bg-rose-400/5 p-3"><div class="flex items-start justify-between gap-2"><div><p class="font-medium text-white">${escapeHtml(row.employee)}</p><p class="mt-1 text-xs text-slate-500">${formatDate(row.start_date)} – ${formatDate(row.end_date)}</p></div><span class="rounded-full px-2.5 py-1 text-[10px] font-semibold ${typeColors[row.leave_type]||typeColors["ลาอื่นๆ"]}">${escapeHtml(row.leave_type)}</span></div></div>`).join("")||'<div class="col-span-full rounded-2xl border border-dashed border-slate-700 py-8 text-center text-sm text-slate-500">วันนี้ไม่มีไรเดอร์ลา</div>';
+        const term=document.getElementById("historySearch").value.trim().toLowerCase(),filtered=leaveRows.filter(row=>overlaps(row,bounds.start,bounds.end)&&[row.employee,row.leave_type,row.reason].some(v=>String(v||"").toLowerCase().includes(term))).sort((a,b)=>b.start_date.localeCompare(a.start_date));
+        document.getElementById("historyBody").innerHTML=filtered.map(row=>{const cancelled=row.status==="cancelled";return`<tr class="${cancelled?"opacity-45":"hover:bg-slate-800/25"}"><td class="px-5 py-4 font-medium text-white">${escapeHtml(row.employee)}</td><td class="px-5 py-4"><span class="rounded-full px-2.5 py-1 text-[11px] ${typeColors[row.leave_type]||typeColors["ลาอื่นๆ"]}">${escapeHtml(row.leave_type)}</span></td><td class="whitespace-nowrap px-5 py-4 text-slate-300">${formatDate(row.start_date)} – ${formatDate(row.end_date)}</td><td class="px-5 py-4 text-slate-300">${rowDays(row)} วัน</td><td class="max-w-[220px] truncate px-5 py-4 text-slate-500" title="${escapeHtml(row.reason||"")}">${escapeHtml(row.reason||"-")}</td><td class="px-5 py-4"><span class="text-xs ${cancelled?"text-slate-500":"text-emerald-300"}">${cancelled?"ยกเลิกแล้ว":"ใช้งาน"}</span></td><td class="px-5 py-4">${cancelled?"":`<button data-cancel="${row.id}" class="text-xs text-red-300 hover:text-red-200">ยกเลิก</button>`}</td></tr>`}).join("")||'<tr><td colspan="7" class="px-5 py-12 text-center text-slate-500">ไม่มีข้อมูลการลาในเดือนนี้</td></tr>';document.querySelectorAll("[data-cancel]").forEach(button=>button.addEventListener("click",()=>cancelLeave(button.dataset.cancel)))}
+    function updateSummary(){const start=document.getElementById("startDate").value,end=document.getElementById("endDate").value,duration=document.getElementById("durationType").value;if(duration.startsWith("half")&&start)document.getElementById("endDate").value=start;const finalEnd=document.getElementById("endDate").value;if(!start||!finalEnd||finalEnd<start)return document.getElementById("leaveSummary").textContent="เลือกวันที่ให้ถูกต้องเพื่อดูจำนวนวันลา";const days=duration.startsWith("half")?0.5:inclusiveDays(start,finalEnd);document.getElementById("leaveSummary").innerHTML=`วันลา <strong class="text-purple-300">${days} วัน</strong> · ${formatDate(start)} – ${formatDate(finalEnd)}`}
+    async function loadRows(){const snap=await getDocs(leaveRef);leaveRows=[];snap.forEach(item=>leaveRows.push({id:item.id,...item.data()}));render();document.getElementById("syncStatus").innerHTML='<span class="mr-1.5 inline-block h-1.5 w-1.5 rounded-full bg-emerald-400"></span>ข้อมูลล่าสุด'}
+    async function saveLeave(){const employee=document.getElementById("employee").value,leaveType=document.getElementById("leaveType").value,startDate=document.getElementById("startDate").value,endDate=document.getElementById("endDate").value,durationType=document.getElementById("durationType").value,reason=document.getElementById("reason").value.trim();if(!employee||!startDate||!endDate||endDate<startDate)return showToast("กรุณาเลือกพนักงานและช่วงวันลาให้ถูกต้อง","error");if(durationType.startsWith("half")&&startDate!==endDate)return showToast("การลาครึ่งวันต้องเลือกวันเดียวกัน","error");const duplicate=activeRows().some(row=>row.employee===employee&&overlaps(row,startDate,endDate));if(duplicate)return showToast("พนักงานคนนี้มีรายการลาซ้อนกับช่วงวันที่เลือก","error");const button=document.getElementById("saveButton");button.disabled=true;button.textContent="กำลังบันทึก...";try{await addDoc(leaveRef,{employee,leave_type:leaveType,start_date:startDate,end_date:endDate,duration_type:durationType,leave_days:durationType.startsWith("half")?0.5:inclusiveDays(startDate,endDate),reason,status:"active",created_at:serverTimestamp()});document.getElementById("reason").value="";showToast("บันทึกการลาเรียบร้อยแล้ว");await loadRows()}catch(error){console.error("SAVE LEAVE ERROR:",error);showToast("บันทึกไม่สำเร็จ กรุณาตรวจ Firestore Rules","error")}finally{button.disabled=false;button.textContent="บันทึกการลา"}}
+    async function cancelLeave(id){if(!confirm("ยืนยันการยกเลิกรายการลานี้?"))return;try{await updateDoc(doc(leaveRef,id),{status:"cancelled",cancelled_at:serverTimestamp()});showToast("ยกเลิกรายการลาแล้ว");await loadRows()}catch(error){console.error("CANCEL LEAVE ERROR:",error);showToast("ยกเลิกรายการไม่สำเร็จ","error")}}
+    document.getElementById("saveButton").addEventListener("click",saveLeave);["startDate","endDate","durationType"].forEach(id=>document.getElementById(id).addEventListener("change",updateSummary));document.getElementById("monthFilter").addEventListener("change",render);document.getElementById("historySearch").addEventListener("input",render);setupMonthFilter();const today=localDateKey();document.getElementById("startDate").value=today;document.getElementById("endDate").value=today;updateSummary();
+    onAuthStateChanged(auth,async user=>{if(!user&&!["127.0.0.1","localhost"].includes(location.hostname))return location.replace("login.html");if(!user){document.getElementById("syncStatus").textContent="โหมดตัวอย่างในเครื่อง";render();return}try{await loadRows()}catch(error){console.error("LOAD LEAVE ERROR:",error);document.getElementById("syncStatus").textContent="เชื่อมต่อไม่สำเร็จ";render();showToast("โหลดข้อมูลไม่ได้ กรุณาตรวจ Firestore Rules","error")}});
+</script>
+</body>
+</html>
